@@ -73,6 +73,16 @@ hooks = [
     entry = "shellcheck",
     types = ["bash"],
   },
+  # Internal hostnames must never reach the tree; getting one out of history
+  # costs a rewrite. The pattern list is git-ignored (see tasks/check-private-domains).
+  {
+    id = "private-domains",
+    name = "private domains",
+    language = "mise",
+    entry = "bash tasks/check-private-domains",
+    pass_filenames = false,
+    always_run = true,
+  },
   # Style comes from ruff.toml at the repo root. `ruff check --fix` applies only
   # the safe fixes; anything it leaves behind is a finding, not a formatting nit.
   {

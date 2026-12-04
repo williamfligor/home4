@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# vi: ft=bash
+# Fail when any tracked file mentions an internal hostname.
+#
+# The patterns live in .private-domains, which is git-ignored: a checked-in
+# regex would leak exactly what it protects, and a history rewrite over one
+# leaked name is the expensive way to learn that.
+#
+# One pattern per line, ripgrep syntax (escape dots). A clone without the file
+# passes, so this hook never blocks anyone who is not holding the list.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[[ -f .private-domains ]] || exit 0
+
+status=0
+while IFS= read -r pattern; do
+    [[ -z "${pattern}" || "${pattern}" == \#* ]] && continue
+    # ripgrep honours .gitignore, so *.local.toml and the list itself stay out.
+    if matches=$(rg --no-heading --line-number --color never --hidden -e "${pattern}" .); then
+        echo "private hostname matches ${pattern}:" >&2
+        echo "${matches}" >&2
+        status=1
+    fi
+done < .private-domains
+
+exit "${status}"

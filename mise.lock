@@ -2013,8 +2013,8 @@ specifiers = ["latest"]
 repository = "github.com/earendil-works/pi"
 
 [[tools."npm:@getpaseo/cli"]]
-version = "0.18.0"
-aube = { path = "locks/npm-getpaseo-cli/0.18.0", digest = "sha256:8e6a75eb2815ea19325ee081c69c300bc8bbd3f6452f00ca6731a2d0c62ffc1c" }
+version = "0.19.1"
+aube = { path = "locks/npm-getpaseo-cli/0.19.1", digest = "sha256:366ac083125440d396f0125a2622dd78fc3530400c1a8febaa9a98072b4b261e" }
 backend = "npm:@getpaseo/cli"
 specifiers = ["latest"]
 

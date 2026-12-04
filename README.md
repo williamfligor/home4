@@ -4,8 +4,8 @@ Declarative personal dotfiles + machine setup, managed by [`mise bootstrap`](htt
 
 ## Bootstrap
 
-The repo is **private**, so setup runs over SSH (no curl | bash). The machine
-needs an SSH key registered with GitHub before this runs:
+The repo is **public**, and these steps use SSH, so the machine needs an SSH
+key registered with GitHub first:
 
 ```sh
 curl -fsSL https://mise.run | MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s sh   # install mise (skip if present)
@@ -35,7 +35,7 @@ tool with dotfiles lives in a self-contained bundle under `conf.d/`:
 ```
 mise.toml            global: min_version, [settings], [tools] (config-less tools)
 mise.linux.toml      Linux placeholder (empty on purpose — Termux may report os=linux)
-.miserc.toml         early-init auto_env (forward-compat)
+miserc.toml          early-init auto_env (global file name has no leading dot)
 tasks/               mise file-tasks (pi update; mac helpers ship in their bundle)
 
 conf.d/ai/           pi + generic agent skills
@@ -68,8 +68,18 @@ Dotfiles are folder-level symlinks for fully-owned static dirs, `symlink-each` f
 mise bootstrap        # converge everything (or: mz)
 mzs / mzd / mza       # dotfiles status / diff / apply (mise bootstrap dotfiles …)
 mise run update-pi    # run a file-task (tasks/)
-mise skills sync      # when tool-attached skills land (packslip)
+mise lock --global    # refresh mise.lock; plain `mise lock` finds no project here
+mise skills sync      # link tool and fetched skills into ~/.agents/skills
 ```
+
+Because the repo root _is_ the global config, plain `mise lock` reports “No tools
+configured to lock”: `mise lock --global` reads and writes `mise.lock`, and
+`mise -E macos lock --global` does the same for the cask-only `mise.macos.lock`.
+
+Skills nobody here wrote are declared under `[skills]` in `conf.d/ai/mise.toml`,
+fetched into `~/.local/share/mise/skills` and pinned by commit and digest in
+`mise.lock`; `mise skills upgrade` moves them. The skills written here stay
+dotfiles, so an edit is live. Details in `conf.d/ai/README.md`.
 
 Shell activates mise via `~/.zshenv` → `~/.config/zsh/env.sh` (`mise activate zsh --shims`, `MISE_AUTO_ENV=true`).
 
@@ -121,9 +131,9 @@ in `~/.local.sh` or tracked files.
 
 ## Notes / caveats
 
-- Repo is **private**; never commit credentials. Every machine needs an SSH key registered with GitHub (fresh machine: generate + `ssh-add` / add to GitHub → SSH Keys, then bootstrap). If it ever goes public, the `curl | bash` form works as a fallback.
+- Repo is **public**; never commit credentials or hostnames (`*.local.toml` is git-ignored, and a pre-commit check blocks the private domain). Every machine needs an SSH key registered with GitHub (fresh machine: generate + `ssh-add` / add to GitHub → SSH Keys, then bootstrap); the `curl | bash` form works as a fallback.
 - No encryption; git only tracks filenames + the executable bit (no `0600` semantics).
 - Linux baseline is glibc ≥ 2.39 (Ubuntu 24.04+ / Debian trixie+); yazi's official binaries won't start on older glibc.
-- Termux needs `MISE_ENV=android`; Termux may report os=linux, so `mise.linux.toml` stays empty.
+- Termux needs `MISE_ENV=android`; Termux may report os=linux, so `mise.linux.toml` stays empty — and with `auto_env` on, `conf.d/paseo/mise.linux.toml` loads there too, so a Termux machine sets `MISE_AUTO_ENV=false`.
 - `~/.pi`, `~/.config/nvim/lazy-lock.json` etc. are runtime state — not managed, never linked as whole dirs.
 - Mac apps and fonts are Homebrew casks in `conf.d/macos/mise.macos.toml`, installed without Homebrew. Apps land in `~/Applications`, and an identical bundle already there is adopted rather than replaced. Orca and Sheprd come from vendor taps, which need a second `mise bootstrap` on a bare machine.

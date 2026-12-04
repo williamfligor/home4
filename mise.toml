@@ -2,7 +2,7 @@
 # Bundle layout and source resolution are documented in README.md.
 
 # Floor for `mise bootstrap --adopt`. Do not lower: brew-cask `appdir` needs 2026.10.0.
-min_version = "2026.11.14"
+min_version = "2026.12.3"
 
 [settings]
 go_set_gobin = true
@@ -14,6 +14,15 @@ dotfiles.default_mode = "symlink"
 # are not held back a release cycle.
 self_update.auto = "1d"
 self_update.minimum_release_age = "0s"
+
+# `[skills]` is experimental, and mise has no per-feature switch for it.
+experimental = true
+
+# Shared with the dotfiles-managed skills; mise links only what it fetched itself.
+[settings.skills]
+dir = "~/.agents/skills"
+auto_sync = true
+prune = true
 
 [tools]
 age = "1.3.2"
@@ -52,6 +61,3 @@ ripgrep = "latest"
 rust = { version = "latest", lazy = true }
 uv = "latest"
 yq = "latest"
-
-[env]
-FJ_FALLBACK_HOST = "https://git.example.invalid"

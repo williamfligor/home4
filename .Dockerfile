@@ -21,7 +21,7 @@ RUN curl -fsSL https://mise.run | MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s sh && 
 # Keep the lockfiles with the cache install so bootstrap resolves the same tool
 # versions and backends; otherwise a cached install can lack the executable
 # mise expects to expose through its shim.
-COPY mise.toml mise.linux.toml mise.lock mise.macos.lock .miserc.toml /tmp/cfg/
+COPY mise.toml mise.linux.toml mise.lock mise.macos.lock miserc.toml /tmp/cfg/
 COPY conf.d /tmp/cfg/conf.d/
 # mise.lock pins npm provenance by path relative to the config root (the
 # `locks/<tool>/<version>` sidecars it verifies), so /tmp/cfg needs them too —

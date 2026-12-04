@@ -1,0 +1,11 @@
+#!/bin/bash
+# Fails when a tracked file names the private domain. The name is stored base64
+# so this guard does not reintroduce the term it looks for.
+set -euo pipefail
+
+pattern=$(printf %s M3IzLm5ldA== | base64 -d)
+
+if git grep --cached -nF -e "${pattern}"; then
+    echo "the private domain belongs in a *.local.toml file, not in a tracked one" >&2
+    exit 1
+fi

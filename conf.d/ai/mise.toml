@@ -7,3 +7,8 @@
 [dotfiles]
 "~/.agents/skills" = { source = "dot-agents/skills", mode = "symlink-each" }
 "~/.pi/agent" = { source = "dot-pi/agent", mode = "symlink-each" }
+
+[skills.skill-creator]
+source = "github:anthropics/skills"
+path = "skills/skill-creator"
+ref = "main"

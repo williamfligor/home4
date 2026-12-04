@@ -2,8 +2,8 @@
 # vi: ft=bash
 set -euo pipefail
 
-# Bootstrap the private repo over SSH; register a GitHub SSH key first.
-# Never commit credentials, even though this repository is private.
+# Bootstrap the public repo over SSH; register a GitHub SSH key first.
+# Never commit credentials or hostnames, since this repository is public.
 # Optional arg 1 is the repo URL/path; the smoke test passes the local checkout.
 
 REPO_URL="${1:-git@github.com:williamfligor/home4.git}"

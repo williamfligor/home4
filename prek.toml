@@ -47,6 +47,13 @@ hooks = [
 [[repos]]
 repo = "local"
 hooks = [
+  {
+    id = "no-private-domain",
+    name = "no private domain",
+    language = "system",
+    entry = "tasks/check-private-domain",
+    pass_filenames = false,
+  },
   # Style lives in .prettierrc (4 spaces, 110 columns; YAML 2 spaces). Markdown
   # keeps its existing line breaks: prettier's default proseWrap is "preserve".
   {

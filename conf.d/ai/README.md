@@ -4,6 +4,22 @@ This bundle installs the Pi coding agent and its configuration: extensions
 under `dot-pi/agent/extensions/`, the model overrides in
 `dot-pi/agent/models.json`, and the agent skills in `dot-agents/skills/`.
 
+## Skills
+
+Pi reads `~/.agents/skills/`, and this bundle fills it from three places.
+
+| where the skill comes from                         | how it arrives                                                                                          | to change it                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| written here, in `dot-agents/skills/`              | `[dotfiles]` `symlink-each`, so each file is a live link                                                | edit the file, run `mz`                         |
+| shipped by a tool (`fnox` today)                   | `mise skills sync` links the copy in the tool's install dir                                             | upgrade the tool                                |
+| declared under `[skills]` in `conf.d/ai/mise.toml` | `mise install` fetches it into `~/.local/share/mise/skills`, pinned by commit and digest in `mise.lock` | commit, push, bump `ref`, `mise skills upgrade` |
+
+A fetched skill is a pinned copy, so declare only what nobody here writes and
+keep edits to a declared skill in its repository. mise owns just the links it
+made (listed in `~/.agents/skills/.mise-skills.json`) and skips a name where a
+real directory or a link of your own sits, so `mz apply` and `mise skills sync`
+leave each other's entries alone.
+
 ## The llama-swap provider
 
 `extensions/llama-swap.ts` registers llama-swap as a Pi provider (`llama-cpp`)
@@ -11,11 +27,11 @@ and publishes its whole catalog, so every model llama-swap can start is
 selectable instead of only the loaded one. The endpoint is machine-local and
 never named in this repo:
 
-| where | what | tracked |
-|---|---|---|
-| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`) | the normal source, exported by mise into every shell | no — `*.local.toml` is git-ignored |
-| `~/.pi/agent/models-store.json` | what Pi persisted last time — every model carries the `baseUrl` it was registered with | no — Pi state |
-| `http://127.0.0.1:9931` | the default when neither of the above exists | — |
+| where                                          | what                                                                                   | tracked                            |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------- |
+| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`) | the normal source, exported by mise into every shell                                   | no — `*.local.toml` is git-ignored |
+| `~/.pi/agent/models-store.json`                | what Pi persisted last time — every model carries the `baseUrl` it was registered with | no — Pi state                      |
+| `http://127.0.0.1:9931`                        | the default when neither of the above exists                                           | —                                  |
 
 Resolution is `LLAMA_BASE_URL` → the persisted catalog → localhost. The middle
 step exists because not every Pi session has a shell behind it: the paseo and

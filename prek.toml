@@ -4,7 +4,7 @@
 #   prek run --all-files  same as `mise run check`
 #
 # Hooks use `language = "mise"`, so tools come from mise.toml and the conf.d
-# bundles — mise stays the only place versions are pinned.
+# bundles: mise stays the only place versions are pinned.
 #:schema https://www.schemastore.org/prek.json
 
 default_install_hook_types = ["pre-commit"]

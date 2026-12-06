@@ -7,6 +7,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Hooks come from prek.toml, tools from mise.toml, so this needs no other
-# setup. Plain `prek run` only touches staged/changed files — that is what the
+# setup. Plain `prek run` only touches staged/changed files. That is what the
 # git hook installed by `prek install` runs.
 exec mise exec -- prek run --all-files "$@"

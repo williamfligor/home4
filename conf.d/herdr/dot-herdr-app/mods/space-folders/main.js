@@ -1,15 +1,12 @@
-// Workspace spaces: stable colored avatars, worktrees under their checkout,
-// grouped by machine when more than one is known. After a space's name, the repo
-// its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
-// switch, right-click for its menu, drag to reorder.
+// Workspace spaces: colored avatars, worktrees under their checkout, grouped by
+// machine when more than one is known. A space shows its repo's branch and
+// ahead/behind only when unusual. Click to switch, right-click for its menu,
+// drag to reorder.
 //
-// Folders (Herdr's own spaces mod, cloned): spaces dragged onto a folder's
-// header go in it, dropped on a space they join its folder, dropped below the
-// list they leave. A folder folds; right-click colors, edits or deletes it.
-// A folder can start its new spaces in a folder, and collect the spaces
-// working in folders matching its rules. A folder on this computer collects
-// another machine too, with its header and spaces, when a rule matches the
-// machine's name or the folder one of its spaces works in.
+// Folders are Herdr's spaces mod, cloned and extended: a folder can start new
+// spaces in it and collect spaces by rule. On this computer a folder can also
+// collect another machine's spaces when a rule matches that machine's name or a
+// folder one of its spaces works in.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
@@ -424,7 +421,7 @@ export default class Spaces extends View {
   saveFolder() {
     const { id, machine, fresh, overlay } = this.editing, f = folders(machine);
     const name = this.name.value().trim(), path = this.path.value().trim() || null, match = this.match.value().trim() || null;
-    // A folder deleted while its dialog was open isn't made again; a new one is made now.
+    // A new folder is re-added if the list lost it. A deleted existing folder is not
     const list = fresh && !f.list.some((x) => x.id === id) ? [...f.list, { id, name: NEW_FOLDER, folded: false }] : f.list;
     saveFolders(machine, { ...f, list: list.map((x) => x.id === id ? { ...x, name: name || x.name, path, match } : x) });
     closeOverlay(overlay);

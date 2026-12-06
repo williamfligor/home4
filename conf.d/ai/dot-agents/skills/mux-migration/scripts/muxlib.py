@@ -911,7 +911,6 @@ def stop_owner(record: dict, allow_plain: bool = False, allow_native_chat: bool 
                     return True, "closed Orca chat tab"
                 if wait_pid_gone(pid):
                     return True, "closed Orca chat tab"
-        # Future Orca CLI (PR #39918): close the chat tab as well as the agent.
         if ORCA and session_id:
             proc = run(
                 [ORCA, "chat", "close", "--session", session_id, "--json"],

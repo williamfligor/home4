@@ -1,12 +1,12 @@
 /**
- * opencode-go-quota — OpenCode Go plan usage in the Pi status bar.
+ * opencode-go-quota: OpenCode Go plan usage in the Pi status bar.
  *
  * Shows the rolling 5-hour, weekly (7d) and monthly (30d) usage percentages
  * from `GET <origin>/zen/go/v1/usage`, authenticated with the same credential
  * Pi uses for the `opencode-go` provider (model registry, then
  * OPENCODE_GO_API_KEY / OPENCODE_API_KEY, then auth.json).
  *
- * Status line: `Go 1% / 3% / 72%` — the numbers are the rolling 5-hour,
+ * Status line: `Go 1% / 3% / 72%`. The numbers are the rolling 5-hour,
  * weekly and monthly windows, in that order.
  *   - each number is colored dim < 70% ≤ warning < 90% ≤ error
  *
@@ -140,7 +140,7 @@ async function resolveApiKey(ctx: ExtensionContext): Promise<string | undefined>
             const key = await ctx.modelRegistry.getApiKeyForProvider(provider);
             if (key?.trim()) return key.trim();
         } catch {
-            // Unknown provider or unavailable auth store — try the next source.
+            // Unknown provider or unavailable auth store: try the next source.
         }
     }
     const envKey = process.env.OPENCODE_API_KEY?.trim();

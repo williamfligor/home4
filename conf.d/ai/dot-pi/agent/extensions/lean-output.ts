@@ -1,5 +1,5 @@
 /**
- * lean-output — condensed tool rows and no hidden-thinking label.
+ * lean-output: condensed tool rows and no hidden-thinking label.
  *
  *   ● Explored 1 file (SessionServiceDeviceTest.kt) Took 0.1s
  *   ● Ran (mise exec -- adb devices) Took 4.2s
@@ -9,55 +9,23 @@
  *
  * Two parts, one switch:
  *
- *   rows      one compact row per call for every tool via
- *             pi.registerToolRenderer, plus run merging + middle-folding via a
- *             guarded Container.render wrapper (private API — feature-detected,
- *             idempotent, falls back to stock render). Expanded view shows the
- *             full output as plain dim text.
- *   thinking  with `hideThinkingBlock` on, pi renders a one-line label in place
- *             of the thinking content and offers no setting for "no label", so
- *             the label is set to a NUL sentinel via `ui.setHiddenThinkingLabel`
- *             and the child carrying it is removed in a patched
- *             AssistantMessageComponent.updateContent. Removing it leaves two
- *             Spacers behind; adjacent ones are collapsed.
- *
- * Timing: every row carries its wall clock — `Running… 3.2s` while it runs
- * (redrawn once a second off the row's `invalidate`), `Took 3.4s` once settled
- * (pi's recorded `durationMs`, falling back to the renderer clock).
- *
- * Spacing: rows inside a run are dense, but the run stays one blank line below
- * the prose above it. pi core prefixes every self-rendered tool row with an
- * empty line; the per-row trim drops that (it is what makes rows dense) and
- * the container wrapper puts one separator back ahead of each run.
- *
- * Images: a tool result that carries an image (`read` on a PNG) renders it as
- * extra children of the row. On Kitty terminals that block is the image
- * sequence followed by N-1 *blank* lines — those blanks are the reservation
- * the TUI counts to know how many rows the image covers, so the spacing trim
- * and the run folding both step aside for rows that hold one.
- *
- * Coverage: every tool. pi's own, third-party ones (ffgrep/fffind/
- * fff-multi-grep, codemode, MCP, subagent, …) and anything registered later all
- * get a condensed row. A name with no mapping renders `● <name> (detail)`; names
- * ending in grep/search/find/read/edit/shell borrow the matching verb.
- * PI_LEAN_KEEP is the escape hatch for a tool that must keep its own renderer.
+ *   rows      one compact row per call for every tool, via pi.registerToolRenderer,
+ *             plus run merging and middle-folding through a guarded Container.render
+ *             wrapper. That wrapper is private API: it is feature-detected, idempotent,
+ *             and falls back to stock render.
+ *   thinking  pi offers no "no label" setting for hideThinkingBlock, so the label is
+ *             set to a NUL sentinel and the child carrying it is removed in a patched
+ *             AssistantMessageComponent.updateContent.
  *
  * Sole owner: this is the only extension that patches tool-row rendering
- * (`Container.render`, `ToolExecutionComponent.render`). Do not patch the same
- * stack in another extension; use `PI_LEAN_KEEP` plus your own
- * `registerToolRenderer` instead.
+ * (`Container.render`, `ToolExecutionComponent.render`). Other extensions use
+ * `PI_LEAN_KEEP` plus their own `registerToolRenderer` instead.
  *
- * Toggling: `/lean [on|off|rows|thinking|status]` flips the running session with
- * no reload. A row bakes its renderer definition in at construction
- * (`ToolExecutionComponent` stores `toolDefinition` and picks its shell
- * container from it), so a flag check alone cannot change a row that already
- * exists: `restock` swaps the definition back to the chain's base (or forward to
- * ours), reattaches the matching shell container and calls the row's own
- * `invalidate`, which re-runs `updateDisplay`. The thinking label comes back
- * through `ui.setHiddenThinkingLabel(undefined)`, which re-runs every assistant
- * component's `updateContent` for us. Both patches check their switch per call,
- * so prose/tool gutters follow immediately. `--no-lean` and `PI_LEAN=off` start a
- * process with the whole extension off.
+ * Images: on Kitty an image's reserved rows are blank lines after the escape sequence.
+ * Trimming or merging them would draw over the image, so such rows keep pi's rendering.
+ *
+ * `/lean [on|off|rows|thinking|status]` toggles the running session without a reload.
+ * --no-lean and PI_LEAN=off start with the whole extension off.
  *
  * Config:
  *   PI_LEAN=off           → start with the whole extension off (stock pi)
@@ -85,7 +53,7 @@ type Theme = { fg: (c: string, s: string) => string; bold: (s: string) => string
 
 // ── session state ───────────────────────────────────────────────────────────
 // Kept on globalThis instead of module scope: ctx.reload() (a real session
-// reload, not our toggle) re-imports this file — while the Container /
+// reload, not our toggle) re-imports this file, while the Container /
 // ToolExecutionComponent / AssistantMessageComponent prototypes patched by the
 // *previous* instance stay patched. Everything instances must agree on (the
 // switches, the theme the grouping patch paints with, the shared row clock, the
@@ -142,7 +110,7 @@ const thinkingOn = () => state().on && state().thinking;
 
 /**
  * Tools left to their own renderer (`PI_LEAN_KEEP`): an exact name or a
- * `prefix*` pattern. Read once — it is a startup decision, like the mode.
+ * `prefix*` pattern. Read once, it is a startup decision, like the mode.
  */
 const KEEP: string[] = (() => {
     const raw = (process.env.PI_LEAN_KEEP ?? "").trim();
@@ -189,7 +157,7 @@ function expandHint(theme: Theme): string {
         const key = (keyText as (id: string) => string | undefined)("app.tools.expand");
         if (key) return theme.fg("dim", ` (${key} to expand)`);
     } catch {
-        /* host without keybindings — fall through */
+        /* host without keybindings, fall through */
     }
     return theme.fg("dim", " (ctrl+o to expand)");
 }
@@ -415,7 +383,7 @@ function detailFor(toolName: string, args: any): string {
 /**
  * `width` is only passed by the folded-run path, whose rows are pushed into the
  * container raw (no `Text`, so no wrapping). Those rows give up detail before
- * they give up the `(ctrl+o to expand)` affordance — the detail is already
+ * they give up the `(ctrl+o to expand)` affordance, the detail is already
  * elided anyway, the hint is what tells you the output is still there.
  */
 function collapsedLine(
@@ -433,7 +401,6 @@ function collapsedLine(
 
     let head: string;
     if (v.single) {
-        // screenshot #2: single shell run omits the count — `Ran (cmd)`
         head = theme.bold(v.verb);
     } else {
         head = theme.bold(`${v.verb} 1 ${v.noun}`);
@@ -593,7 +560,7 @@ const IMAGE_SEQ = /\x1b_G|\x1b\]1337;File=/;
 
 /**
  * Does this row carry an inline image? Such a row's blank lines are not
- * padding — the TUI counts them as the image's reserved rows, so trimming or
+ * padding: the TUI counts them as the image's reserved rows, so trimming or
  * merging them draws the next lines on top of the image.
  */
 function hasImage(lines: string[]): boolean {
@@ -855,7 +822,7 @@ function isBlankLine(line: string): boolean {
 }
 
 // Pi core pads every tool row with blank lines (a Spacer plus a leading ""
-// for renderShell: "self" rows). Lean rows are dense — one row per line — so
+// for renderShell: "self" rows). Lean rows are dense, one row per line, so
 // strip the padding for collapsed styled rows. The leading blank is pi's only
 // separator from the prose above, so renderGrouped re-adds one before each run
 // (see RUN_GAP). Expanded rows keep stock padding.
@@ -967,7 +934,7 @@ function isSpacer(node: any): boolean {
 function installThinkingLabel(): void {
     try {
         const proto: any = (AssistantMessageComponent as any)?.prototype;
-        if (!proto || typeof proto.updateContent !== "function") return; // shape changed — bail
+        if (!proto || typeof proto.updateContent !== "function") return; // shape changed, bail
         if ((proto.updateContent as any).__leanOutput) return;
 
         const base = proto.updateContent;
@@ -1003,7 +970,7 @@ function installThinkingLabel(): void {
                 // gone a lone Spacer renders as a stray blank line between
                 // runs. Core never builds a container holding only a Spacer (it
                 // is only added alongside visible content), so a sole survivor
-                // is always a removal leftover — drop it.
+                // is always a removal leftover, drop it.
                 const rest = container.children;
                 if (Array.isArray(rest) && rest.length === 1 && isSpacer(rest[0])) {
                     container.removeChild(rest[0]);
@@ -1050,7 +1017,7 @@ function definitionFor(toolName: string): any {
 /**
  * Give an existing row the other look. A row bakes in its definition and the
  * shell container that definition implies at construction, and `updateDisplay`
- * only clears/refills whichever container it picks *now* — so swapping the
+ * only clears/refills whichever container it picks *now*, so swapping the
  * definition alone would paint into a container that is not attached. This swaps
  * both: the definition, then the shell child (index 1, after pi's leading
  * Spacer), then asks the row to rebuild. Images are children of their own and
@@ -1107,7 +1074,7 @@ function requestRender(): void {
 /**
  * Push the hidden-thinking label the switches ask for. `setHiddenThinkingLabel`
  * re-runs every assistant component's `updateContent` for us, which is how the
- * label comes back or goes away — and why the switch is skipped when nothing
+ * label comes back or goes away, and why the switch is skipped when nothing
  * changed (it rebuilds markdown).
  */
 function syncLabel(ctx: any): void {
@@ -1141,8 +1108,8 @@ export default function leanOutput(pi: ExtensionAPI): void {
     });
 
     // Must register during load: registerToolRenderer asserts the extension is active.
-    // Every tool resolves through here — ours when we own it, the next resolver
-    // in the chain otherwise — and the check runs per row, so a toggle only
+    // Every tool resolves through here, ours when we own it, the next resolver
+    // in the chain otherwise, and the check runs per row, so a toggle only
     // needs the rows restocked to take effect.
     pi.registerToolRenderer((toolName, next) => {
         const base = next();

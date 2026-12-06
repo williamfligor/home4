@@ -275,8 +275,8 @@ return {
   --
   -- Both plugins default to dark-theme colors, so the tints below are solarized
   -- accents laid over base3 (the background set in config/options.lua). codediff
-  -- reads DiffAdd/DiffDelete and solarized supplies those as bare foregrounds —
-  -- DiffDelete reversed — which leaves codediff on its dark fallbacks: a
+  -- reads DiffAdd/DiffDelete and solarized supplies those as bare foregrounds,
+  -- DiffDelete reversed, which leaves codediff on its dark fallbacks: a
   -- saturated red block and navy insertions. Comment lines get the same
   -- treatment; review.nvim ships near-black backgrounds for them.
   {

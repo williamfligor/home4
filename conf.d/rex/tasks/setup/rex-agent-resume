@@ -2,14 +2,11 @@
 #MISE description="Install or update rex-agent-resume and wire it into your agents"
 # The installer is upstream's; the repair below is ours.
 #
-# rex-agent-resume's hook still requires REX_SESSION. Rex stopped exporting it to
-# terminal programs: a pane now carries REX_BLOCK, and a block ID stands for the
-# session that holds it, which is why the integrations themselves already gate on
-# REX_BLOCK alone. The hook cannot use a block ID where the terminal API wants a
-# session, so until the installer adapts, run it and then teach the hook to find
-# the pane through REX_BLOCK. Repairing here, after every install, keeps the fix
-# next to the step that overwrites it; if either upstream file changes shape, the
-# repair fails loudly instead of quietly reverting to a hook that records nothing.
+# rex-agent-resume's hook still requires REX_SESSION, which Rex does not export to
+# terminal programs. A pane carries REX_BLOCK, and a block ID cannot be passed where
+# the terminal API wants a session, so the repair points the hook at the pane through
+# REX_BLOCK. It runs after every install because the installer overwrites it, and it
+# fails loudly if either upstream file changes shape rather than silently reverting.
 set -euo pipefail
 
 root="$HOME/.local/share/rex-agent-resume"
@@ -69,7 +66,7 @@ patch(shim, shim_old, shim_new, shim_new, "hook shim")
 patch(hook, hook_old, hook_new, "local function pane_of_block", "hook")
 PY
 
-# The shim must not gate on the variable Rex no longer sets.
+# Rex does not set REX_SESSION, so the shim must not gate on it
 if grep -q 'REX_SESSION' "$shim"; then
     echo "setup:rex-agent-resume: $shim still mentions REX_SESSION" >&2
     exit 1

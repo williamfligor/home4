@@ -1,8 +1,8 @@
 /**
  * herdr-fork: continue this conversation in a new terminal, next to this one.
  *
- * `/herdr-fork` copies the current session — same entry tree, same leaf, new
- * session id, `parentSession` pointing back here — and opens the copy in a
+ * `/herdr-fork` copies the current session, same entry tree, same leaf, new
+ * session id, `parentSession` pointing back here, and opens the copy in a
  * fresh terminal, leaving this one untouched:
  *
  * - inside Herdr (`HERDR_ENV=1`): a new tab in the calling workspace, with the

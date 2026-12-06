@@ -24,7 +24,7 @@ RUN curl -fsSL https://mise.run | MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s sh && 
 COPY mise.toml mise.linux.toml mise.lock mise.macos.lock miserc.toml /tmp/cfg/
 COPY conf.d /tmp/cfg/conf.d/
 # mise.lock pins npm provenance by path relative to the config root (the
-# `locks/<tool>/<version>` sidecars it verifies), so /tmp/cfg needs them too —
+# `locks/<tool>/<version>` sidecars it verifies), so /tmp/cfg needs them too,
 # a config dir with only the .toml files cannot install an npm tool.
 COPY locks /tmp/cfg/locks/
 RUN --mount=type=secret,id=github_token \
@@ -34,14 +34,12 @@ RUN --mount=type=secret,id=github_token \
     GITHUB_TOKEN=$(cat /run/secrets/github_token) MISE_CONFIG_DIR=/tmp/cfg \
         MISE_TRUSTED_CONFIG_PATHS=/tmp/cfg MISE_AUTO_ENV=true mise install --yes
 
-# Run the real installer against this checkout: it clones the repository into
-# ~/.config/mise (so the repo's mise.toml becomes the global config, as
-# --from-git would) and then runs `mise bootstrap --yes`, which applies dotfiles,
-# converges tools, runs the post-tools hook and the final task.
+# Run the real installer against this checkout: it clones into ~/.config/mise, so the
+# repo's mise.toml becomes the global config, then runs `mise bootstrap --yes`.
 #
-# The cached tool-data layer may already contain ~/.pi/agent. Remove that state
-# so this image tests a clean dotfile install. A real machine applies dotfiles
-# before `mise install`, so it does not have this cache-layer ordering.
+# The cached layer may already contain ~/.pi/agent, so remove it to test a clean dotfile
+# install. A real machine applies dotfiles before `mise install`, which is not this
+# cache-layer ordering.
 COPY . /tmp/home4/
 RUN cd /tmp/home4 && \
     rm -rf /root/.pi && \

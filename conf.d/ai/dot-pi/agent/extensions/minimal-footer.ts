@@ -1,51 +1,29 @@
 /**
- * minimal-footer — replaces Pi's built-in footer with a single line holding
- * only what's worth glancing at: context usage, the active model with its
- * thinking level, and extension statuses.
+ * minimal-footer: replaces Pi's built-in footer with one line holding context usage,
+ * the active model with its thinking level, and extension statuses.
  *
  *   `16.6%/1.0M · opencode-go/deepseek-v4.1-flash • high · Go 1% / 3% / 72%`
  *
- * Context usage keeps the built-in thresholds (warning > 70%, error > 90%) and
- * the built-in `?/<window>` form while usage is unknown (just after a
- * compaction).
+ * Context usage keeps the built-in thresholds (warning > 70%, error > 90%) and the
+ * `?/<window>` form while usage is unknown. The model reads live, so its change
+ * handlers only request a repaint.
  *
- * The model part mirrors the stock footer: `provider/model`, with ` • <level>`
- * appended when the model reasons (` • thinking off` at level off, as the
- * built-in footer words it). `ctx.model` and `ctx.thinkingLevel` are live
- * getters, so `/model` and thinking-level changes need only a repaint, which
- * the model_select / thinking_level_select handlers request.
+ * Extension statuses come from footerData and land on the same line. Keys in
+ * HIDDEN_STATUS_KEYS are dropped: pi-rewind sets "rewind" and offers no setting to hide
+ * its `◆ N checkpoints` status.
  *
- * Extension statuses are read from footerData, so setStatus() output — the
- * OpenCode Go quota, the web-gate globe — lands on the same line. Keys listed
- * in HIDDEN_STATUS_KEYS are dropped: pi-rewind is what sets "rewind", and it
- * exposes no setting or env var to turn its `◆ N checkpoints` status off, so
- * the filtering happens here.
+ * Fitting: the gauge and statuses keep their numbers, so the model gives way first.
+ * Each spelling is tried with the thinking level, then without it, then elided. If that
+ * still fails, the gauge sheds its window (`16.6%/1.0M` to `17%`), and as a last resort
+ * the model is dropped for that render. The line is truncated only when the rest overflows.
  *
- * Fitting: the context gauge and the extension statuses are the parts that
- * carry numbers, so the model is what gives way on a narrow terminal. Each
- * spelling of the name is offered with the thinking level first and without it
- * second, so the level is only surrendered when no spelling fits with it;
- * after that come the elided forms. When even an elided id is too wide, the
- * gauge sheds its window (`16.6%/1.0M` → `17%`) to buy the model room; if that
- * still fails the model is dropped for this render so the quota stays whole.
- * Only when the remaining parts overflow is the line truncated.
+ * Abbreviation folds long lowercase words to their first letter plus the consonant
+ * nearest the middle (`deepseek-v4.1-flash` to `ds-v4.1-flash`). Words under 8 letters,
+ * versions and quant tags are kept. PI_FOOTER_ABBREV=auto abbreviates only when the full
+ * name will not fit; =off disables it.
  *
- * Abbreviation is derived, not tabulated. These names are compounds spoken as
- * two halves, so every lowercase word of 8+ letters folds to its first letter
- * plus the letter that opens its second half — the consonant nearest the
- * middle: `deepseek-v4.1-flash` → `ds-v4.1-flash`, `opencode-go` → `oc-go`,
- * `openrouter` → `or`, `muse-spark-1.3-contributor` → `muse-spark-1.3-cb`.
- * Words under 8 letters (`flash`, `muse`, `pro`), versions (`1.3`) and quant
- * tags (`30b`) are left alone, so short distinguishing variants survive.
- * When even the folded name is too wide, its long trailing words are dropped
- * (`oc-go/muse-spark-1.3`), which keeps the provider and the level.
- * Abbreviated spellings are the default (`oc-go/ds-v4.1-flash • high`);
- * PI_FOOTER_ABBREV=auto uses them only when the full name will not fit, and
- * =off disables them so only elision remains.
- *
- * Everything else the stock footer shows (cwd/session, tokens in/out, cache
- * read/write and hit rate, cost, auto-compaction marker) is deliberately
- * dropped. Delete this file to get the stock footer back.
+ * Everything else the stock footer shows (cwd, tokens, cache, cost, compaction marker) is
+ * dropped on purpose. Delete this file to get the stock footer back.
  */
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -62,7 +40,7 @@ const HIDDEN_STATUS_KEYS = new Set(["rewind"]);
 const SEPARATOR = " · ";
 const SEPARATOR_WIDTH = SEPARATOR.length;
 
-/** Below this many cells an elided model id is noise — drop the model instead. */
+/** Below this many cells an elided model id is noise, drop the model instead. */
 const MIN_ELIDED = 12;
 
 const ANSI = /\x1b\[[0-9;]*m/g;
@@ -133,8 +111,8 @@ function abbrevName(name: string): string {
 /**
  * Progressive trailing-word drops: `muse-spark-1.3-contributor` →
  * `muse-spark-1.3`. Only long alphabetic tail words go (8+ letters, the same
- * bar as the fold) — versions (`1.3`), quant tags (`30b`) and short variants
- * (`flash`, `mini`, `pro`) stay put — and never below two segments. This is the
+ * bar as the fold), versions (`1.3`), quant tags (`30b`) and short variants
+ * (`flash`, `mini`, `pro`) stay put, and never below two segments. This is the
  * rung for a name whose folded form is still too wide.
  */
 function trimTail(name: string): string[] {
@@ -268,8 +246,8 @@ function renderForm(form: ModelForm, theme: Theme): string {
 }
 
 /**
- * The widest model spelling that fits `budget` cells — full, then abbreviated,
- * then elided — or null: the quota and context gauge matter more than a name.
+ * The widest model spelling that fits `budget` cells, full, then abbreviated,
+ * then elided, or null: the quota and context gauge matter more than a name.
  */
 function fitModelPart(ctx: ExtensionContext, theme: Theme, budget: number): string | null {
     if (budget <= 0) return null;
@@ -320,7 +298,7 @@ export default function (pi: ExtensionAPI) {
                         }
 
                         const context = contextPart(ctx, theme);
-                        // Wide enough for `16.6%/1.0M` first, then `17%` — but only when
+                        // Wide enough for `16.6%/1.0M` first, then `17%`, but only when
                         // shedding the window actually buys the model some room.
                         const contextForms: (string | null)[] = [];
                         if (context) contextForms.push(context.full);

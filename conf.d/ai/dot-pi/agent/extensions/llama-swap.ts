@@ -1,37 +1,24 @@
 /**
  * llama-swap as a Pi provider.
  *
- * Pi's built-in llama.cpp provider reads the llama.cpp router catalog, which
- * offers models that are `loaded`, `sleeping`, or `unloaded` with
- * `source: "preset"`. llama-swap reports every model it can start as plain
- * `unloaded`, so the built-in sees one model at a time. This provider reads
- * llama-swap's /v1/models and registers the whole catalog; llama-swap starts a
- * model when the first request reaches it.
+ * Pi's built-in llama.cpp provider sees one model at a time, because llama-swap reports
+ * every model it can start as plain `unloaded`. This provider reads llama-swap's
+ * /v1/models and registers the whole catalog. llama-swap starts a model when the first
+ * request reaches it.
  *
- * The endpoint comes from LLAMA_BASE_URL (conf.d/ai/mise.local.toml, which is
- * git-ignored), so no hostname lives in this repo. LLAMA_API_KEY is optional
- * and is sent as a bearer token when set.
+ * The endpoint comes from LLAMA_BASE_URL (conf.d/ai/mise.local.toml, git-ignored, so no
+ * hostname lives in this repo). Daemon-launched sessions carry no shell env, so the
+ * endpoint persisted in models-store.json is the second source; every model entry holds
+ * the baseUrl it was registered with. A machine with no persisted catalog still needs
+ * LLAMA_BASE_URL once, because the tracked models.json cannot carry the hostname.
+ * LLAMA_API_KEY is optional and sent as a bearer token when set.
  *
- * A shell env is not always there: the paseo and herdr daemons spawn pi from
- * systemd with a fixed Environment= list, so a session started from the phone
- * (or any daemon-launched session) sees no LLAMA_BASE_URL and used to fall back
- * to the localhost default — nothing is listening there, so the first request
- * failed as `ECONNREFUSED 127.0.0.1:9931`. No extra config file for that: the
- * endpoint pi itself persisted in models-store.json is reused, since every model
- * entry carries the baseUrl it was registered with. Precedence: env, then the
- * persisted catalog, then the localhost default. A machine that has never had
- * the env set has no persisted catalog either, so it still needs LLAMA_BASE_URL
- * once (a models.json stub cannot carry the hostname — that file is tracked).
+ * The catalog is persisted, so model selection and `pi --list-models` work offline.
  *
- * The catalog is persisted to models-store.json, so model selection and
- * `pi --list-models` work offline and before the first refresh completes.
- *
- * Capabilities llama-swap publishes are used as-is: n_ctx for the context
- * window, architecture.input_modalities for images. It does not publish the
- * chat template, so the thinking control is named per template below. Getting
- * that wrong is silent: Pi asks pi-ai for `reasoning_effort` only when the
- * model advertises it, so a model that takes effort but is registered as
- * non-reasoning simply has no thinking control at all.
+ * Capabilities are used as llama-swap publishes them: n_ctx and input_modalities. It does
+ * not publish the chat template, so the thinking control is named per template below.
+ * A wrong name fails silently: pi asks for reasoning_effort only when the model advertises
+ * it, so an effort-capable model registered as non-reasoning has no thinking control.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";

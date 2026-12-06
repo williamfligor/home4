@@ -1,11 +1,11 @@
 /**
- * web-gate — one switch for every tool that reaches the web.
+ * web-gate: one switch for every tool that reaches the web.
  *
  * Packages that provide web tools register their names here; other extensions
  * may call registerWebGate() for their own. The gate starts closed: web tools are
  * stripped at session start until the user opens it with --web-on or /web-on.
  *
- * SECURITY INVARIANT — only explicit user action can open the gate. The model has
+ * SECURITY INVARIANT: only explicit user action can open the gate. The model has
  * no tool that can toggle tools, and the gate re-asserts the closed state at
  * session start, on tree navigation, and at the start of every turn
  * (agent_start). Tool-state changes from any other source are therefore reverted
@@ -27,7 +27,7 @@
  *
  * The commands and the session_start handler are registered in this extension's
  * default export rather than in registerWebGate(), so they are re-established on
- * /reload — globalThis state survives a reload, pi's registrations do not.
+ * /reload: globalThis state survives a reload, pi's registrations do not.
  */
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";

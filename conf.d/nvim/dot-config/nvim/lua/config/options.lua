@@ -1,7 +1,4 @@
 -- ── Options ────────────────────────────────────────────────────
--- Option groups as data; applied by loop so a reader can diff intent rather than
--- line noise. Values are the editor's contract — they are spelled the one way
--- Neovim spells them.
 
 local opt = vim.opt
 

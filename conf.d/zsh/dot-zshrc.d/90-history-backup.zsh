@@ -1,8 +1,8 @@
 # Rolling history backup: once an hour at most, and only when the file changed.
 #
 # Backups: ${XDG_CACHE_HOME:-~/.cache}/zsh-history-backups/zsh_history-<stamp>,
-# newest 30 kept. The prompt path stays fork-free — the clock comes from
-# zsh/datetime, the mtime from zsh/stat, the name from strftime — so a copy is
+# newest 30 kept. The prompt path stays fork-free: the clock comes from
+# zsh/datetime, the mtime from zsh/stat, the name from strftime. A copy is
 # the only thing that ever spawns a process, and only when both gates pass.
 
 zmodload zsh/stat 2>/dev/null

@@ -12,3 +12,8 @@
 source = "github:anthropics/skills"
 path = "skills/skill-creator"
 ref = "main"
+
+[skills.lean-comments]
+source = "github:github/awesome-copilot"
+path = "skills/lean-comments"
+ref = "main"

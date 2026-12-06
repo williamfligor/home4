@@ -2,6 +2,13 @@
 
 lockfile_version = 6
 
+[[skills.lean-comments]]
+source = "github:github/awesome-copilot"
+path = "skills/lean-comments"
+ref = "main"
+commit = "43a11657b19afaa96568f4736a14f80583b8f583"
+checksum = "blake3:0c2a8994fc1f138939ed0780ced6a68871b904673c0661496dfa17da95b90613"
+
 [[skills.skill-creator]]
 source = "github:anthropics/skills"
 path = "skills/skill-creator"

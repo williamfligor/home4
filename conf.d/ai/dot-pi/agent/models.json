@@ -9,32 +9,6 @@
                     "maxTokens": 131072
                 }
             }
-        },
-        "llama-cpp": {
-            "modelOverrides": {
-                "inkling-2-mini": {
-                    "reasoning": true,
-                    "thinkingLevelMap": {
-                        "off": "none",
-                        "minimal": "minimal",
-                        "low": "low",
-                        "medium": "medium",
-                        "high": "high",
-                        "xhigh": "max"
-                    }
-                },
-                "qwen3.8-27b": {
-                    "reasoning": true,
-                    "thinkingLevelMap": {
-                        "off": "minimal",
-                        "minimal": "minimal",
-                        "low": "low",
-                        "medium": "medium",
-                        "high": "high",
-                        "xhigh": "xhigh"
-                    }
-                }
-            }
         }
     }
 }

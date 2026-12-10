@@ -13,11 +13,7 @@ SPDX-License-Identifier: Apache-2.0
 
   file                                                  upstream path                      commit
   ----------------------------------------------------  ---------------------------------  ---------
-  conf.d/ai/dot-pi/agent/extensions/answer.ts           extensions/answer.ts               a3f8ab1
-  conf.d/ai/dot-pi/agent/extensions/notify.ts           extensions/notify.ts               a3f8ab1
-  conf.d/ai/dot-pi/agent/extensions/review.ts           extensions/review.ts               a3f8ab1
   conf.d/ai/dot-pi/agent/extensions/uv.ts               pi-extensions/uv.ts                401fa86
-  conf.d/ai/dot-pi/agent/extensions/whimsical.ts        extensions/whimsical.ts            a3f8ab1
 
 The upstream repository ships no NOTICE file, so none is reproduced here.
 

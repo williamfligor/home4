@@ -2020,10 +2020,13 @@ specifiers = ["latest"]
 repository = "github.com/earendil-works/pi"
 
 [[tools."npm:@getpaseo/cli"]]
-version = "0.19.1"
-aube = { path = "locks/npm-getpaseo-cli/0.19.1", digest = "sha256:366ac083125440d396f0125a2622dd78fc3530400c1a8febaa9a98072b4b261e" }
+version = "0.20.3"
+aube = { path = "locks/npm-getpaseo-cli/0.20.3", digest = "sha256:8475960454df5fe91d0a4717e53bc9c308ab15c6d18bb31debd9433bccd13455" }
 backend = "npm:@getpaseo/cli"
 specifiers = ["latest"]
+
+[tools."npm:@getpaseo/cli".provenance]
+repository = "github.com/getpaseo/paseo"
 
 [[tools."npm:prettier"]]
 version = "3.9.10"

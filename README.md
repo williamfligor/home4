@@ -65,8 +65,8 @@ Dotfiles are folder-level symlinks for fully-owned static dirs, `symlink-each` f
 ## Daily usage
 
 ```sh
-mise bootstrap        # converge everything (or: mz)
-mzs / mzd / mza       # dotfiles status / diff / apply (mise bootstrap dotfiles …)
+mise bootstrap        # converge everything (or: mzb)
+mzs / mzd / mza / mzadd  # dotfiles status / diff / apply / add (or: mz …)
 mise run update-pi    # run a file-task (tasks/)
 mise lock --global    # refresh mise.lock; plain `mise lock` finds no project here
 mise skills sync      # link tool and fetched skills into ~/.agents/skills
@@ -81,7 +81,7 @@ fetched into `~/.local/share/mise/skills` and pinned by commit and digest in
 `mise.lock`; `mise skills upgrade` moves them. The skills written here stay
 dotfiles, so an edit is live. Details in `conf.d/ai/README.md`.
 
-Shell activates mise via `~/.zshenv` → `~/.config/zsh/env.sh` (`mise activate zsh --shims`, `MISE_AUTO_ENV=true`).
+Shell activates mise via `~/.zshenv` → `~/.config/zsh/env.sh` (`mise activate zsh --shims`, `MISE_AUTO_ENV=true`) for non-interactive shells, and full `mise activate zsh` in `~/.zshrc` for interactive shells.
 
 ## Secrets (fnox + 1Password)
 

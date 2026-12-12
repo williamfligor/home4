@@ -63,6 +63,13 @@ if (( $+commands[fzf] )); then
   source <(fzf --zsh)
 fi
 
+# Interactive mise activation: env.sh uses --shims for non-interactive shells,
+# while full activation here exports [env] vars, hooks chpwd, and wires tools.
+# Runs after ~/.local.sh so machine-local MISE_* overrides take effect first.
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
 # --- starship prompt ---------------------------------------------------------
 # Last, so its precmd/preexec hooks wrap everything above. mise installs the
 # binary (conf.d/zsh/mise.toml) and env.sh has already put its shim on PATH.

@@ -15,7 +15,7 @@ hook="$root/lua/rex-agent-resume/hook.lua"
 
 curl -fsSL https://raw.githubusercontent.com/YangJonghun/rex-agent-resume/main/install.sh | sh
 
-python3 - "$shim" "$hook" <<'PY'
+uv run --no-project python - "$shim" "$hook" <<'PY'
 import sys
 from pathlib import Path
 

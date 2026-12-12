@@ -10,7 +10,7 @@ Pi reads `~/.agents/skills/`, and this bundle fills it from three places.
 
 | where the skill comes from                         | how it arrives                                                                                          | to change it                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| written here, in `dot-agents/skills/`              | `[dotfiles]` `symlink-each`, so each file is a live link                                                | edit the file, run `mz`                         |
+| written here, in `dot-agents/skills/`              | `[dotfiles]` `symlink-each`, so each file is a live link                                                | edit the file, run `mza`                        |
 | shipped by a tool (`fnox` today)                   | `mise skills sync` links the copy in the tool's install dir                                             | upgrade the tool                                |
 | declared under `[skills]` in `conf.d/ai/mise.toml` | `mise install` fetches it into `~/.local/share/mise/skills`, pinned by commit and digest in `mise.lock` | commit, push, bump `ref`, `mise skills upgrade` |
 
@@ -29,7 +29,7 @@ never named in this repo:
 
 | where                                          | what                                                                                   | tracked                            |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------- |
-| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`) | the normal source, exported by mise into every shell                                   | no — `*.local.toml` is git-ignored |
+| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`) | the normal source, exported by mise into interactive shells and shim-launched tools    | no — `*.local.toml` is git-ignored |
 | `~/.pi/agent/models-store.json`                | what Pi persisted last time — every model carries the `baseUrl` it was registered with | no — Pi state                      |
 | `http://127.0.0.1:9931`                        | the default when neither of the above exists                                           | —                                  |
 

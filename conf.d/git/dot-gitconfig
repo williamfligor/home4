@@ -1,16 +1,33 @@
 # vi: ft=gitconfig
 [user]
-	email = williamtfligor@gmail.com
-	name = William Fligor
+    email = williamtfligor@gmail.com
+    name = William Fligor
+[init]
+    defaultBranch = main
 [delta]
     light = true
 [branch]
     sort = -committerdate
-
-# Static single-user helper. macOS ships osxkeychain (Apple git only) and Linux
-# ships none: a static `store` matches today's Linux behavior everywhere and
-# avoids password prompts on fetch.
-[credential]
-    helper = store
+[fetch]
+    prune = true
 [pull]
-	rebase = true
+    rebase = true
+[merge]
+    conflictStyle = zdiff3
+[rerere]
+    enabled = true
+
+# In-memory credential cache for non-GitHub HTTPS hosts (e.g. Forgejo) instead of
+# plaintext ~/.git-credentials. GitHub hosts use gh auth directly; machine-local
+# overrides (such as a private-host helper) belong in ~/.gitconfig.local.
+[credential]
+    helper = cache --timeout=28800
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
+
+[include]
+    path = ~/.gitconfig.local

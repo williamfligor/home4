@@ -1,7 +1,8 @@
 # Rex agent-resume integration
 
 This bundle wires `rex-agent-resume` into an existing Rex setup; it does not
-install Rex itself. The setup task requires `rex`, `jq` and `python3`.
+install Rex itself. The setup task requires `rex` (plus `jq` and `uv`, declared
+in the global `mise.toml`).
 
 Rex stopped exporting `REX_SESSION` to terminal programs. A pane now carries
 `REX_BLOCK`, and a block ID stands for the session that holds it, so the

@@ -101,13 +101,11 @@ local storage = {
   shadafile = "~/.vim/nshada",
 }
 
--- Plugin-facing globals. The Python host path is expanded; the rest are values.
+-- Plugin-facing globals. No plugin uses Neovim's Python remote host, so disable
+-- the provider instead of probing for a venv.
 local globals = {
   vim_markdown_folding_disabled = 1,
-}
-
-local global_paths = {
-  python3_host_prog = "~/pyenvs/py3nvim/bin/python",
+  loaded_python3_provider = 0,
 }
 
 for _, group in pairs(groups) do
@@ -134,8 +132,4 @@ end
 
 for name, value in pairs(globals) do
   vim.g[name] = value
-end
-
-for name, path in pairs(global_paths) do
-  vim.g[name] = vim.fn.expand(path)
 end

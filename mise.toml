@@ -52,6 +52,7 @@ gh = "latest"
 glab = { version = "latest", lazy = true }
 go = { version = "latest", lazy = true, lazy_bins = ["go", "gofmt"] }
 "go:github.com/flexphere/gaze/cmd/gaze" = { version = "latest", lazy = true, lazy_bins = ["gaze"] }
+jq = "latest"
 lazydocker = { version = "latest", lazy = true }
 lazygit = "latest"
 node = "lts"

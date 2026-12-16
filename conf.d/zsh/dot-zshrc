@@ -1,13 +1,15 @@
 # vi: ft=zsh
-# Interactive zsh startup. Order is the contract: the prompt initialises last, so
-# its hooks wrap every plugin and function sourced above it.
+# Interactive zsh startup. Order is the contract: bindkey -v runs before fzf,
+# aliases.sh populates LS_COLORS before completion styling, syntax-highlighting
+# wraps custom ZLE widgets, and starship initialises last so its hooks wrap
+# everything above.
 
 # --- options and history ------------------------------------------------------
 setopt PROMPT_SUBST
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS
+setopt SHARE_HISTORY EXTENDED_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_EXPIRE_DUPS_FIRST
 
 HISTFILE=${HISTFILE:-$HOME/.zsh_history}
-# In memory, and on disk (SAVEHIST). Both must be set before oh-my-zsh loads:
-# its lib/history.zsh only raises a value that is too low, so these win.
 HISTSIZE=1000000
 SAVEHIST=1000000
 
@@ -22,31 +24,6 @@ for _zsh_fragment in "$HOME"/.zshrc.d/*.zsh(N); do
 done
 unset _zsh_fragment
 
-# --- oh-my-zsh ---------------------------------------------------------------
-# The install is managed by mise; updates are disabled in favour of that.
-export ZSH="$HOME/.local/share/mise/installs/http-oh-my-zsh/latest"
-
-ZSH_THEME=""
-ENABLE_CORRECTION=true
-VI_MODE_DISABLE_CLIPBOARD=true
-plugins=(git history-substring-search vi-mode)
-
-zstyle ':omz:update' mode disabled
-
-source "$ZSH/oh-my-zsh.sh"
-
-# --- mise-managed plugins ----------------------------------------------------
-mise-plugin zsh-syntax-highlighting
-
-# vi-mode comes from oh-my-zsh; bind a single v to the command-line editor
-# instead of its default vv.
-bindkey -M vicmd 'v' edit-command-line
-
-mise-plugin zsh-you-should-use
-
-# oh-my-zsh turns correction prompts on; this shell does not want them.
-unsetopt correct_all
-
 # --- shared code -------------------------------------------------------------
 source "$HOME/.config/zsh/aliases.sh"
 source "$HOME/.config/zsh/functions.sh"
@@ -55,13 +32,57 @@ if [[ -f $HOME/.local.sh ]]; then
   source "$HOME/.local.sh"
 fi
 
+# --- completion --------------------------------------------------------------
+autoload -Uz compinit
+zmodload zsh/complist
+
+() {
+  setopt local_options extended_glob
+  local dump=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
+  mkdir -p "${dump:h}"
+  if [[ -f $dump ]] && [[ -z $dump(#qNmh+24) ]]; then
+    compinit -C -d "$dump"
+  else
+    compinit -d "$dump"
+  fi
+}
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
 # --- key bindings ------------------------------------------------------------
+bindkey -v
+
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
+bindkey -M viins '^[[3~' delete-char
+bindkey -M vicmd '^[[3~' delete-char
+bindkey -M viins '^[[H' beginning-of-line
+bindkey -M viins '^[[F' end-of-line
+bindkey -M viins '^[[Z' reverse-menu-complete
+
+autoload -Uz edit-command-line up-line-or-beginning-search down-line-or-beginning-search
+zle -N edit-command-line
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+
+bindkey -M vicmd 'v' edit-command-line
 # ESC must not drop out of vi normal mode.
 bindkey -M vicmd '^[' undefined-key
+
+bindkey -M viins '^[[A' up-line-or-beginning-search
+bindkey -M viins '^[OA' up-line-or-beginning-search
+bindkey -M viins '^[[B' down-line-or-beginning-search
+bindkey -M viins '^[OB' down-line-or-beginning-search
 
 if (( $+commands[fzf] )); then
   source <(fzf --zsh)
 fi
+
+# --- mise-managed plugins ----------------------------------------------------
+mise-plugin zsh-you-should-use
+mise-plugin zsh-syntax-highlighting
 
 # Interactive mise activation: env.sh uses --shims for non-interactive shells,
 # while full activation here exports [env] vars, hooks chpwd, and wires tools.

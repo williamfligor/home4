@@ -2133,8 +2133,8 @@ specifiers = ["latest"]
 repository = "github.com/earendil-works/pi"
 
 [[tools."npm:@getpaseo/cli"]]
-version = "0.21.5"
-aube = { path = "locks/npm-getpaseo-cli/0.21.5", digest = "sha256:692a495d8a3c409631edfd6b7c9e28733bc6b45b71e505ebf5c076dabd221d4e" }
+version = "0.22.0"
+aube = { path = "locks/npm-getpaseo-cli/0.22.0", digest = "sha256:d0745407aa7e2d3c934f10c151a971a4b73358737638734d924a37f9e93f8bd1" }
 backend = "npm:@getpaseo/cli"
 specifiers = ["latest"]
 

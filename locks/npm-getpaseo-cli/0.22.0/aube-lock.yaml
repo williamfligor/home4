@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@getpaseo/cli':
-        specifier: 0.21.5
-        version: 0.21.5(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)
+        specifier: 0.22.0
+        version: 0.22.0(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)
 
 packages:
 
@@ -279,22 +279,22 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@getpaseo/cli@0.21.5':
-    resolution: {integrity: sha512-gdxbvod1hhEo7Y+Z2UNtje4OcyQPNXBgFXKrh8KMiJp5RQdZth5oaHXOMkNBkxE8UmNZNB2crVVugz+vnPEDvQ==}
+  '@getpaseo/cli@0.22.0':
+    resolution: {integrity: sha512-V4Hnv9TZTIF9duIVj2p+RQS6gXaLESDdroqa36enyThrxORU6PciSOUQsmz7b935gYpZO23cLz/3YMY41z/iOg==}
     engines: {node: '>=22.16.0'}
     hasBin: true
 
-  '@getpaseo/client@0.21.5':
-    resolution: {integrity: sha512-UW7Y+ldS9s/uWJvL0hadj+2jElkydgP4RWlfcYi3EBNKjUymCvEn/js2FmzOsWL6DH1Wx0LHctajEvH4DaWAVw==}
+  '@getpaseo/client@0.22.0':
+    resolution: {integrity: sha512-bkHE2EuvDlsukc+AeUDuMDQadvkNUvj2SDPfQ+OZ3RfpqzYfiSnBh7AbyW39uvJhC15Sn8DxKF88xRxFcMiukA==}
 
-  '@getpaseo/highlight@0.21.5':
-    resolution: {integrity: sha512-fMC2Z2PAHkelTrAi9Nj4EIBVVBjSatNa88FMF+ecIcO9i6uxKJrPTKdJ6em4nmMXFKyIDqfXblVTdmuiOcLZzg==}
+  '@getpaseo/highlight@0.22.0':
+    resolution: {integrity: sha512-XsgbW5LqnmOGxkObl6gWNszRgyq334L8LjzLTBJ8rLJaKYY0UQxLcdRQQwpKkjY6mETIK79PlG/Bw9tXmrFCvg==}
 
-  '@getpaseo/plugin@0.21.5':
-    resolution: {integrity: sha512-Y+4VoDOrLdwrpPM6+Qel9rHm1+C6qj3pBupse5gOu5kqLJPFDFwfM+J8q0LWH+xubnHCyvc8dJvKOz4Ar9OITw==}
+  '@getpaseo/plugin@0.22.0':
+    resolution: {integrity: sha512-F0eKlWcsL+uQg+NaJUoPrtj1lBYl54Rq0DILnHO5HBV+KHQvBbb5TllpiQtkoNQxjt5+Hg9uM8tr9KJUG1M+6Q==}
     peerDependencies:
-      '@getpaseo/client': 0.21.5
-      '@getpaseo/protocol': 0.21.5
+      '@getpaseo/client': 0.22.0
+      '@getpaseo/protocol': 0.22.0
       react: '>=19.1.0 <20'
       react-native: '>=0.81.5'
       zod: 4.6.7
@@ -302,14 +302,14 @@ packages:
       react-native:
         optional: true
 
-  '@getpaseo/protocol@0.21.5':
-    resolution: {integrity: sha512-7GAbDNLVUKQ8kHwQ45BigVN+ku9uVJSNpj7RRSjRu593MdjnlGrs255syq7p4vIvWyG1nldAKjGS0bdFwLMP4g==}
+  '@getpaseo/protocol@0.22.0':
+    resolution: {integrity: sha512-73C5yb1iea7DjMJuYvgCGS7NY0oy5kOgqxWaEicnFc8WGsrqD1M3LxIy2xPRAtNN4IwCfmn7w0cGJ2UsEIT6Qw==}
 
-  '@getpaseo/relay@0.21.5':
-    resolution: {integrity: sha512-xtMrAH1/0pi+zvOwgTPGw5ECc9bYT4wJeVDVZwhN4oqi/pzIDbqlQd5jJi4ZS0Bq79XDQGp2pB3TPSHJE6A3/g==}
+  '@getpaseo/relay@0.22.0':
+    resolution: {integrity: sha512-ARi7XZWzevJQE4k6ydcNWUv70lRCqoUd0F48zme2as9yUQZ0mjEQV2sDDjECVNuIlnzIBFRrllirpi0uxLGqVg==}
 
-  '@getpaseo/server@0.21.5':
-    resolution: {integrity: sha512-bWe3qYlRHIjQg/nu0Na4+L7B7Ei38XbWKBczItKYkyHqX8KVXc06ezIMCNd+9hEmpGtnLdxAyciQ3arGKKja/g==}
+  '@getpaseo/server@0.22.0':
+    resolution: {integrity: sha512-SSulIvICKIpx2h6y9Gqu/tW/r7aSxm2wsRk9Rl77e+I7HCd8ohnB1C1sVIaP3ws+2gTLw7aWmEfcD2SwlsK9iw==}
     engines: {node: '>=22.16.0'}
 
   '@hono/node-server@2.1.13':
@@ -746,12 +746,12 @@ packages:
     resolution: {integrity: sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==}
     engines: {node: '>= 18'}
 
-  fast-check@4.11.0:
-    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
+  fast-check@4.11.1:
+    resolution: {integrity: sha512-Kj5b8mS4aSm19XLX0jMewF+uixh57G8Uw2kE5vhjXETUuJzAQ6r3j3c3intUplKjbw4q8nq9UkBHeSHw4gw5tA==}
     engines: {node: '>=12.17.0'}
 
-  fast-copy@4.3.5:
-    resolution: {integrity: sha512-4keNYP87PnJfBT+SpiiX+/sYoLxEgzLb4E57vyRW38Stig7vS7RTMllcwHqOeUwJLd/f6m0dTuAHwOhYgqEUew==}
+  fast-copy@4.3.6:
+    resolution: {integrity: sha512-UDQSUJ1QUNrRawylqk5DRqWXl32Qb+ZtyWbbefQBTrIeX3MoqPkxEFEyfHu24+dCof2BOYJBdYCRywwHqx2/sg==}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -1617,12 +1617,12 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@getpaseo/cli@0.21.5(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)':
+  '@getpaseo/cli@0.22.0(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)':
     dependencies:
       '@clack/prompts': 1.1.0
-      '@getpaseo/client': 0.21.5
-      '@getpaseo/protocol': 0.21.5
-      '@getpaseo/server': 0.21.5(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)
+      '@getpaseo/client': 0.22.0
+      '@getpaseo/protocol': 0.22.0
+      '@getpaseo/server': 0.22.0(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)
       chalk: 5.6.2
       commander: 12.1.0
       mime-types: 2.1.35
@@ -1641,17 +1641,17 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@getpaseo/client@0.21.5':
+  '@getpaseo/client@0.22.0':
     dependencies:
-      '@getpaseo/protocol': 0.21.5
-      '@getpaseo/relay': 0.21.5
+      '@getpaseo/protocol': 0.22.0
+      '@getpaseo/relay': 0.22.0
       ws: 8.23.2
       zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@getpaseo/highlight@0.21.5':
+  '@getpaseo/highlight@0.22.0':
     dependencies:
       '@codemirror/language': 6.12.4
       '@codemirror/legacy-modes': 6.5.3
@@ -1673,11 +1673,11 @@ snapshots:
       '@lezer/yaml': 1.0.4
       lezer-elixir: 1.1.3
 
-  '@getpaseo/plugin@0.21.5(@getpaseo/client@0.21.5)(@getpaseo/protocol@0.21.5)(react@19.3.1)(typescript@5.9.3)(zod@4.6.7)':
+  '@getpaseo/plugin@0.22.0(@getpaseo/client@0.22.0)(@getpaseo/protocol@0.22.0)(react@19.3.1)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
       '@agentclientprotocol/sdk': 1.4.0(zod@4.6.7)
-      '@getpaseo/client': 0.21.5
-      '@getpaseo/protocol': 0.21.5
+      '@getpaseo/client': 0.22.0
+      '@getpaseo/protocol': 0.22.0
       i18next: 26.3.0(typescript@5.9.3)
       react: 19.3.1
       use-sync-external-store: 1.6.0(react@19.3.1)
@@ -1685,12 +1685,12 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@getpaseo/protocol@0.21.5':
+  '@getpaseo/protocol@0.22.0':
     dependencies:
       semver: 7.8.5
       zod: 4.6.7
 
-  '@getpaseo/relay@0.21.5':
+  '@getpaseo/relay@0.22.0':
     dependencies:
       '@noble/ciphers': 2.4.0
       '@noble/curves': 2.4.0
@@ -1702,16 +1702,16 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@getpaseo/server@0.21.5(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)':
+  '@getpaseo/server@0.22.0(@xterm/xterm@6.1.0-beta.340)(effect@4.0.0-rc.112)(react@19.3.1)':
     dependencies:
       '@agentclientprotocol/sdk': 0.17.1(zod@4.6.7)
       '@anthropic-ai/claude-agent-sdk': 0.3.326(@anthropic-ai/sdk@0.104.2(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
       '@anthropic-ai/sdk': 0.104.2(zod@4.6.7)
-      '@getpaseo/client': 0.21.5
-      '@getpaseo/highlight': 0.21.5
-      '@getpaseo/plugin': 0.21.5(@getpaseo/client@0.21.5)(@getpaseo/protocol@0.21.5)(react@19.3.1)(typescript@5.9.3)(zod@4.6.7)
-      '@getpaseo/protocol': 0.21.5
-      '@getpaseo/relay': 0.21.5
+      '@getpaseo/client': 0.22.0
+      '@getpaseo/highlight': 0.22.0
+      '@getpaseo/plugin': 0.22.0(@getpaseo/client@0.22.0)(@getpaseo/protocol@0.22.0)(react@19.3.1)(typescript@5.9.3)(zod@4.6.7)
+      '@getpaseo/protocol': 0.22.0
+      '@getpaseo/relay': 0.22.0
       '@isaacs/ttlcache': 2.1.4
       '@modelcontextprotocol/node': 2.1.2(@modelcontextprotocol/server@2.4.0)
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
@@ -2144,7 +2144,7 @@ snapshots:
 
   effect@4.0.0-rc.112:
     dependencies:
-      fast-check: 4.11.0
+      fast-check: 4.11.1
       msgpackr: 2.1.4
 
   emoji-regex@8.0.0: {}
@@ -2281,11 +2281,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  fast-check@4.11.0:
+  fast-check@4.11.1:
     dependencies:
       pure-rand: 8.4.2
 
-  fast-copy@4.3.5: {}
+  fast-copy@4.3.6: {}
 
   fast-deep-equal@3.1.3: {}
 
@@ -2571,7 +2571,7 @@ snapshots:
     dependencies:
       colorette: 2.0.20
       dateformat: 4.6.3
-      fast-copy: 4.3.5
+      fast-copy: 4.3.6
       fast-safe-stringify: 2.1.1
       help-me: 5.0.0
       joycon: 3.1.1

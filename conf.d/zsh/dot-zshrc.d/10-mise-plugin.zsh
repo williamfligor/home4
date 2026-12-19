@@ -16,5 +16,6 @@ mise-plugin() {
 		source $file
 		return $?
 	done
-	return 0
+	print -u2 -- "mise-plugin: ${name} (${want}) not found under ${root}"
+	return 1
 }

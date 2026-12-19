@@ -28,7 +28,7 @@ alias rm="rm -i"
 alias l="ls -laFbh"
 alias ldf='ls -laFbh | grep "^d" && ls -la | grep "^-" && ls -la | grep "^l"'
 alias lg="lazygit"
-alias speedtest="wget -O /dev/null http://cachefly.cachefly.net/100mb.test"
+alias speedtest="curl -fL -o /dev/null https://cachefly.cachefly.net/100mb.test"
 
 # Git shortcuts.
 alias g="git"

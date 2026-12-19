@@ -38,7 +38,7 @@ mise.linux.toml      Linux placeholder (empty on purpose — Termux may report o
 miserc.toml          early-init auto_env (global file name has no leading dot)
 tasks/               mise file-tasks (pi update; mac helpers ship in their bundle)
 
-conf.d/ai/           pi + generic agent skills
+conf.d/ai/           pi + opencode + generic agent skills
 conf.d/bat/          bat
 conf.d/dotfiles/     ~/.dircolors, ~/.ssh/config, ~/.local/bin
 conf.d/fnox/         fnox + 1Password-backed secret references

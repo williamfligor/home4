@@ -2147,6 +2147,80 @@ aube = { path = "locks/npm-prettier/3.10.3", digest = "sha256:60536422fe59a2a25a
 backend = "npm:prettier"
 specifiers = ["latest"]
 
+[[tools.opencode]]
+version = "2.6.4"
+backend = "github:anomalyco/opencode"
+specifiers = ["latest"]
+
+[tools.opencode.options]
+version_prefix = "v"
+
+[tools.opencode."platforms.linux-arm64"]
+checksum = "sha256:14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785486"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-arm64-musl"]
+checksum = "sha256:a6a3550d8d43f33e8060be859e170cba998dda924fcc870179f0a161f05f6776"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785452"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-x64"]
+checksum = "sha256:df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785811"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-x64-baseline"]
+checksum = "sha256:df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785811"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-x64-musl"]
+checksum = "sha256:44dce88b7c3c451a78b082c430b2a554fa3abcd55df67f09fb0c3a0f45fda401"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785687"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:44dce88b7c3c451a78b082c430b2a554fa3abcd55df67f09fb0c3a0f45fda401"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900785687"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.macos-arm64"]
+checksum = "sha256:48cf893a28a3df18c03a541a2174dfe35fd0cdb316ceb841544500bcfaafc197"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-darwin-arm64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900783697"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.macos-x64"]
+checksum = "sha256:f96d1a9c8db1c083edcff77414a8ff401449d66f388a817d3492eca99da63a18"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-darwin-x64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900783694"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.macos-x64-baseline"]
+checksum = "sha256:f96d1a9c8db1c083edcff77414a8ff401449d66f388a817d3492eca99da63a18"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-darwin-x64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900783694"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.windows-x64"]
+checksum = "sha256:7c4144022253c815081f220c9a41ec1dd0177f731b3c82a433d581aea9d7b760"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-windows-x64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900786021"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.windows-x64-baseline"]
+checksum = "sha256:7c4144022253c815081f220c9a41ec1dd0177f731b3c82a433d581aea9d7b760"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-windows-x64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/900786021"
+provenance = "github-attestations"
+
 [[tools.prek]]
 version = "0.6.1"
 backend = "aqua:j178/prek"

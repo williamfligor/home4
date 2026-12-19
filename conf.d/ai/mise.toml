@@ -1,11 +1,13 @@
-# Pi coding agent and the agent skills it loads.
+# Coding agents (Pi and OpenCode) and the agent skills they load.
 # Mux-specific config lives in conf.d/{herdr,orca,paseo,rex}.
 
 [tools]
 "npm:@earendil-works/pi-coding-agent" = { version = "latest", minimum_release_age = "0s" }
+opencode = { version = "latest", minimum_release_age = "0s" }
 
 [dotfiles]
 "~/.agents/skills" = { source = "dot-agents/skills", mode = "symlink-each" }
+"~/.config/opencode" = { source = "dot-config/opencode", mode = "symlink-each" }
 "~/.pi/agent" = { source = "dot-pi/agent", mode = "symlink-each" }
 
 [skills.skill-creator]

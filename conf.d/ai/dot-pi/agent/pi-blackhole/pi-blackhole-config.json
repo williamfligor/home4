@@ -1,6 +1,7 @@
 {
   "compaction": "auto",
   "compactionEngine": "blackhole",
+  "skipForProviders": ["llama-cpp"],
   "tailBehavior": "pi-default",
   "showPreCompactionMessage": false,
 

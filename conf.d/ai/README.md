@@ -1,12 +1,14 @@
 # AI
 
-This bundle installs the Pi coding agent and its configuration: extensions
-under `dot-pi/agent/extensions/`, the model overrides in
-`dot-pi/agent/models.json`, and the agent skills in `dot-agents/skills/`.
+This bundle installs the Pi and OpenCode coding agents and their configuration:
+Pi extensions under `dot-pi/agent/extensions/` and model overrides in
+`dot-pi/agent/models.json`, OpenCode config and llama-swap plugin under
+`dot-config/opencode/`, and the shared agent skills in `dot-agents/skills/`.
 
 ## Skills
 
-Pi reads `~/.agents/skills/`, and this bundle fills it from three places.
+Pi and OpenCode both read `~/.agents/skills/`, and this bundle fills it from
+three places.
 
 | where the skill comes from                         | how it arrives                                                                                          | to change it                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -22,23 +24,32 @@ leave each other's entries alone.
 
 ## The llama-swap provider
 
-`extensions/llama-swap.ts` registers llama-swap as a Pi provider (`llama-cpp`)
-and publishes its whole catalog, so every model llama-swap can start is
-selectable instead of only the loaded one. The endpoint is machine-local and
-never named in this repo:
+`dot-pi/agent/extensions/llama-swap.ts` (Pi) and
+`dot-config/opencode/plugins/llama-swap.ts` (OpenCode) both register llama-swap
+as a provider (`llama-cpp`) and publish its whole catalog, so every model
+llama-swap can start is selectable instead of only the loaded one. The endpoint
+is machine-local and never named in this repo:
 
-| where                                          | what                                                                                   | tracked                            |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------- |
-| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`) | the normal source, exported by mise into interactive shells and shim-launched tools    | no — `*.local.toml` is git-ignored |
-| `~/.pi/agent/models-store.json`                | what Pi persisted last time — every model carries the `baseUrl` it was registered with | no — Pi state                      |
-| `http://127.0.0.1:9931`                        | the default when neither of the above exists                                           | —                                  |
+| where                                                     | what                                                                                 | tracked                            |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
+| `LLAMA_BASE_URL` (`conf.d/ai/mise.local.toml`)            | the normal source, exported by mise into interactive shells and shim-launched tools  | no — `*.local.toml` is git-ignored |
+| `~/.pi/agent/models-store.json` / OpenCode plugin storage | what the agent persisted last time — carries the last reachable endpoint and catalog | no — agent state                   |
+| `http://127.0.0.1:9931`                                   | the default when neither of the above exists                                         | —                                  |
+
+OpenCode authenticates `opencode-go` through a command identity in
+`dot-config/opencode/opencode.json` that calls `fnox` with the pinned global
+config, matching Pi's `auth.json`, and restricts active providers via `policies`
+to `opencode-go` and `llama-cpp`.
+
+Pi sessions running on `llama-cpp` skip `pi-blackhole` entirely: its config
+lists that provider in `skipForProviders`, so compaction stays with Pi's native
+summarizer and no observational-memory workers run.
 
 Resolution is `LLAMA_BASE_URL` → the persisted catalog → localhost. The middle
-step exists because not every Pi session has a shell behind it: the paseo and
-herdr daemons are started by systemd with a fixed `Environment=` list, so a
-session opened from a phone has no `LLAMA_BASE_URL`. Before that fallback
-existed, such a session dialled `127.0.0.1:9931`, where nothing listens, and
-died on the first request with:
+step exists because not every session has a shell behind it: the paseo, herdr,
+and OpenCode background daemons may start without `LLAMA_BASE_URL` in their
+environment. Before that fallback existed, such a session dialled
+`127.0.0.1:9931`, where nothing listens, and died on the first request with:
 
 ```
 Connection error.: connect ECONNREFUSED 127.0.0.1:9931

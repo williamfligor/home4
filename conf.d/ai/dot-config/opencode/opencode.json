@@ -1,0 +1,38 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "update": "disable",
+    "identities": {
+        "fnox-opencode": {
+            "type": "command",
+            "name": "fnox (OPENCODE_API_KEY)",
+            "command": [
+                "sh",
+                "-c",
+                "PATH=\"$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH\" fnox -c \"$HOME/.config/fnox/config.toml\" get OPENCODE_API_KEY"
+            ]
+        }
+    },
+    "providers": {
+        "opencode-go": {
+            "identity": "fnox-opencode"
+        }
+    },
+    "policies": [
+        {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+        },
+        {
+            "action": "provider.use",
+            "resource": "opencode-go",
+            "effect": "allow"
+        },
+        {
+            "action": "provider.use",
+            "resource": "llama-cpp",
+            "effect": "allow"
+        }
+    ]
+}

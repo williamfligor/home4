@@ -1,6 +1,6 @@
 {
-  "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultProvider": "llama-cpp",
+  "defaultModel": "llm",
   "theme": "light",
   "enableSkillCommands": true,
   "compaction": {

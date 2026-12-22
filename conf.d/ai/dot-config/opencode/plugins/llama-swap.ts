@@ -35,7 +35,7 @@ interface LlamaSwapEntry {
     capabilities?: { context?: number; in?: string[] };
     meta?: {
         n_ctx?: number;
-        llamaswap?: { reasoning?: ReasoningMetadata };
+        llamaswap?: { reasoning?: ReasoningMetadata; context?: number };
     };
 }
 
@@ -69,6 +69,7 @@ function contextWindow(entry: LlamaSwapEntry): number {
         entry.context_length,
         entry.context_window,
         entry.meta?.n_ctx,
+        entry.meta?.llamaswap?.context,
     ]) {
         if (typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0) {
             return candidate;

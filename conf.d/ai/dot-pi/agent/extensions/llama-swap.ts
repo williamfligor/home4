@@ -47,7 +47,7 @@ interface LlamaSwapEntry {
     capabilities?: { context?: number; in?: string[] };
     meta?: {
         n_ctx?: number;
-        llamaswap?: { reasoning?: ReasoningMetadata };
+        llamaswap?: { reasoning?: ReasoningMetadata; context?: number };
     };
 }
 
@@ -99,8 +99,9 @@ function apiKey(): string {
 
 /**
  * llama-swap publishes `capabilities.context` even while the model is unloaded,
- * falling back to whatever the backend reported the last time it ran. A model
- * that declares neither still gets the fallback, once per refresh, loudly.
+ * falling back to whatever the backend reported the last time it ran. Selector
+ * entries carry no capabilities, so they declare their shared floor as
+ * metadata.context; anything with none of these gets FALLBACK_CONTEXT_WINDOW.
  */
 function contextWindow(entry: LlamaSwapEntry): number | null {
     for (const candidate of [
@@ -108,6 +109,7 @@ function contextWindow(entry: LlamaSwapEntry): number | null {
         entry.context_length,
         entry.context_window,
         entry.meta?.n_ctx,
+        entry.meta?.llamaswap?.context,
     ]) {
         if (typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0) return candidate;
     }

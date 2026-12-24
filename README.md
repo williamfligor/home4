@@ -35,11 +35,11 @@ tool with dotfiles lives in a self-contained bundle under `conf.d/`:
 ```
 mise.toml            global: min_version, [settings], [tools] (config-less tools)
 miserc.toml          early-init auto_env (global file name has no leading dot)
-tasks/               mise file-tasks (pi update; mac helpers ship in their bundle)
+tasks/               mise file-tasks (repo checks, pi update)
 
 conf.d/ai/           pi + opencode + antigravity-cli + generic agent skills
 conf.d/fnox/         fnox + 1Password-backed secret references
-conf.d/git/          delta + difftastic + ~/.gitconfig, ~/.config/git
+conf.d/git/          ~/.gitconfig, ~/.config/git
 conf.d/herdr/        Herdr TUI/core, wake integration, config, and herdr-fork
 conf.d/macos/        macOS apps + fonts as Homebrew casks, macOS-only dotfiles (mise.macos.toml)
 conf.d/nvim/         neovim

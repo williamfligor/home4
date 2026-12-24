@@ -1,10 +1,3 @@
--- ── Plugin specifications ──────────────────────────────────────
--- lazy.nvim owns installation (GitHub → stdpath("data")/lazy); nothing here
--- comes from mise. The key surface, the which-key groups and the LSP wiring are
--- data tables with loops; per-plugin `opts`/`config` payloads are the plugins'
--- own documented examples.
-
--- Leader prefixes and the noun shown for each in which-key.
 local which_key_groups = {
   { "b", "buffer" },
   { "f", "file" },
@@ -25,7 +18,6 @@ for _, group in ipairs(which_key_groups) do
   which_key_entries[#which_key_entries + 1] = { "<leader>" .. group[1], group = group[2] }
 end
 
--- fzf-lua pickers: leader suffix, provider, description.
 local fzf_pickers = {
   { "?", "keymaps", "Key maps" },
   { "bb", "buffers", "Buffers" },
@@ -63,9 +55,7 @@ fzf_keys[#fzf_keys + 1] = {
   desc = "Ripgrep search",
 }
 
--- gitsigns hunk actions, applied buffer-locally on attach. Staging, resetting
--- and discarding happen in lazygit or the CLI, so only moving between hunks and
--- looking at one are bound here.
+-- Staging and resets happen in lazygit or the CLI; only hunk navigation and preview are bound
 local hunk_actions = {
   { "]c", "nav_hunk", "Next git hunk", "next" },
   { "[c", "nav_hunk", "Previous git hunk", "prev" },
@@ -83,8 +73,7 @@ local function gitsigns_on_attach(bufnr)
   end
 end
 
--- Enable servers only when their executable exists; custom entries also provide
--- their command and filetypes.
+-- Enable servers only when their executable exists; custom entries also carry command and filetypes
 local lsp_servers = {
   { name = "clangd", binary = "clangd" },
   {
@@ -115,7 +104,6 @@ local function enable_servers()
 end
 
 return {
-  -- ── Colorscheme ────────────────────────────────────────────
   {
     "maxmx03/solarized.nvim",
     lazy = false,
@@ -128,7 +116,6 @@ return {
     end,
   },
 
-  -- ── Statusline ─────────────────────────────────────────────
   {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -142,7 +129,6 @@ return {
     },
   },
 
-  -- ── Which-key ──────────────────────────────────────────────
   {
     "folke/which-key.nvim",
     event = "VeryLazy",
@@ -156,16 +142,13 @@ return {
     end,
   },
 
-  -- ── Fuzzy finder ───────────────────────────────────────────
-  -- fzf-lua drives the fzf binary mise already installs (repo-root mise.toml),
-  -- so there is no second copy to download and no build step.
+  -- fzf-lua uses the fzf binary mise installs (repo-root mise.toml); no second copy or build step
   {
     "ibhagwan/fzf-lua",
     lazy = false,
     keys = fzf_keys,
   },
 
-  -- ── Git signs ──────────────────────────────────────────────
   {
     "lewis6991/gitsigns.nvim",
     event = "BufReadPre",
@@ -181,7 +164,6 @@ return {
     },
   },
 
-  -- ── Undotree ───────────────────────────────────────────────
   {
     "mbbill/undotree",
     cmd = "UndotreeToggle",
@@ -190,7 +172,6 @@ return {
     },
   },
 
-  -- ── Indent guides ──────────────────────────────────────────
   {
     "lukas-reineke/indent-blankline.nvim",
     event = { "BufReadPost", "BufNewFile" },
@@ -201,14 +182,12 @@ return {
     },
   },
 
-  -- ── LSP ────────────────────────────────────────────────────
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
     config = enable_servers,
   },
 
-  -- ── Completion ─────────────────────────────────────────────
   {
     "saghen/blink.cmp",
     version = "1.*",
@@ -247,10 +226,7 @@ return {
     },
   },
 
-  -- ── Snacks (lazygit, etc.) ────────────────────────────────
-  -- Git is the CLI and lazygit, so lazygit is all snacks is asked for here: its
-  -- module themes lazygit to this colorscheme and sends edits back to this nvim
-  -- instance instead of opening a second editor.
+  -- Snacks only themes lazygit and routes edits back to this nvim instance
   {
     "folke/snacks.nvim",
     lazy = false,
@@ -268,17 +244,10 @@ return {
     },
   },
 
-  -- ── Code review ────────────────────────────────────────────
-  -- Comments on a codediff.nvim diff, or on any line with :Review note, kept per
-  -- repository and exported as markdown for an agent. VeryLazy (not cmd) is what
-  -- keeps notes visible as soon as a file opens.
-  --
-  -- Both plugins default to dark-theme colors, so the tints below are solarized
-  -- accents laid over base3 (the background set in config/options.lua). codediff
-  -- reads DiffAdd/DiffDelete and solarized supplies those as bare foregrounds,
-  -- DiffDelete reversed, which leaves codediff on its dark fallbacks: a
-  -- saturated red block and navy insertions. Comment lines get the same
-  -- treatment; review.nvim ships near-black backgrounds for them.
+  -- Both plugins default to dark-theme colors; the tints below are solarized
+  -- accents laid over base3 (config/options.lua). codediff reads DiffAdd/DiffDelete
+  -- and solarized supplies bare foregrounds (DiffDelete reversed), falling back to
+  -- dark blocks; review.nvim ships near-black comment backgrounds.
   {
     "georgeguimaraes/review.nvim",
     version = "*",
@@ -308,7 +277,6 @@ return {
     },
     config = function(_, opts)
       require("review").setup(opts)
-      -- blue, cyan, orange, violet: the accent behind each comment type.
       for group, bg in pairs({
         ReviewNoteLine = "#dfe7e1",
         ReviewSuggestionLine = "#dfead8",
@@ -321,8 +289,7 @@ return {
     opts = {
       keymaps = { send_sidekick = false },
       export = {
-        -- The clipboard goes out by OSC 52 (see config/options.lua); the file is
-        -- the durable copy an agent can read without a paste.
+        -- Clipboard goes out by OSC 52 (config/options.lua); the file is the durable copy
         on_export = function(markdown)
           local dir = vim.fs.joinpath(vim.fn.stdpath("data"), "review")
           vim.fn.mkdir(dir, "p")

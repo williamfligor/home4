@@ -1,10 +1,7 @@
--- ── Options ────────────────────────────────────────────────────
-
 local opt = vim.opt
 
--- Clipboard is OSC 52: the escape is written by the terminal that owns the
--- window, so it works over ssh where no local provider exists. Paste reads return
--- empty rather than stall a terminal that never answers them.
+-- OSC 52 writes through the terminal, so clipboard works over ssh without a local
+-- provider; paste returns empty rather than stalling on an unanswered query.
 local clipboard = "unnamedplus"
 if not (vim.env.WAYLAND_DISPLAY or vim.env.DISPLAY) then
   local osc52 = require("vim.ui.clipboard.osc52")
@@ -23,7 +20,6 @@ if not (vim.env.WAYLAND_DISPLAY or vim.env.DISPLAY) then
   clipboard = "unnamed"
 end
 
--- Plain assignments, grouped by intent.
 local groups = {
   behaviour = {
     mouse = "a",
@@ -86,14 +82,12 @@ local groups = {
   },
 }
 
--- Comma-list options that only ever gain an entry.
 local appended = {
   shortmess = "c",
   belloff = "ctrlg",
   cinoptions = "l1",
 }
 
--- Options whose value is a path under $HOME, expanded once here.
 local storage = {
   undodir = "~/.vim/nundo",
   backupdir = "~/.vim/nbackup",
@@ -101,8 +95,7 @@ local storage = {
   shadafile = "~/.vim/nshada",
 }
 
--- Plugin-facing globals. No plugin uses Neovim's Python remote host, so disable
--- the provider instead of probing for a venv.
+-- No plugin uses Neovim's Python remote host; disable it instead of probing for a venv
 local globals = {
   vim_markdown_folding_disabled = 1,
   loaded_python3_provider = 0,
@@ -122,7 +115,6 @@ for name, path in pairs(storage) do
   opt[name] = vim.fn.expand(path)
 end
 
--- Histories, swaps and backups need somewhere to live before they are written.
 for _, path in ipairs({ storage.undodir, storage.backupdir, storage.directory }) do
   local dir = vim.fn.expand(path)
   if vim.fn.isdirectory(dir) == 0 then

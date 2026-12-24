@@ -70,7 +70,7 @@ const reach = (f, path) => !path ? 0 : Math.max(0, ...(f.match ?? "").split(",")
   return m ? 1 + m.index + m[0].replace(/\/$/, "").length : 0;
 }));
 
-// The folder whose rules reach deepest; the first one on a tie.
+// First folder wins a tie
 function deepest(list, score) {
   let best = null, most = 0;
   for (const f of list) { const n = score(f); if (n > most) { best = f; most = n; } }
@@ -108,7 +108,7 @@ function find(node, id) {
   return null;
 }
 
-// The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
+// The rail goes by its width, not a flag: dragging its edge narrows it too
 const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
 
 // Where a space is now: its first terminal's live folder, else where it was made.
@@ -139,7 +139,7 @@ export function tone(t, status) {
 
 const NEW_FOLDER = "New folder";
 
-// A path's last folder name: "~/Projects/herdr/" gives "herdr"; "~" or "/" give "".
+// A path's last folder name: "~" or "/" give ""
 const lastPart = (p) => {
   const part = p.trim().replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "";
   return part === "~" ? "" : part;
@@ -147,7 +147,6 @@ const lastPart = (p) => {
 
 export default class Spaces extends View {
   init(_props, cx) {
-    // As an overlay of the sidebar: a folder's menu, or the dialog editing one.
     const { folderMenu, edit, machine = null, fresh = false, overlay } = props() ?? {};
     if (folderMenu) { this.folderMenu = { id: folderMenu, machine, overlay }; return; }
     if (edit) {
@@ -299,7 +298,6 @@ export default class Spaces extends View {
     });
   }
 
-  // One place's git: branch, ahead/behind, its repo.
   async check(key, cx) {
     const [on, cwd] = JSON.parse(key);
     this.checked[key] = Date.now();
@@ -356,8 +354,6 @@ export default class Spaces extends View {
     openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: w.id } } });
   }
 
-  // ---- folders ----
-
   // Each machine's file, read again; a newer copy here (a save on its way) wins.
   loadFolders(cx) {
     const names = [null, ...this.machines.filter((m) => m.state === "connected").map((m) => m.name)];
@@ -383,7 +379,6 @@ export default class Spaces extends View {
     saveFolders(machine, { ...f, list });
   }
 
-  // One of the spaces' avatar colors, or null for grey.
   paint(machine, id, color) {
     const f = folders(machine);
     saveFolders(machine, { ...f, list: f.list.map((x) => x.id === id ? { ...x, color } : x) });
@@ -427,13 +422,11 @@ export default class Spaces extends View {
     closeOverlay(overlay);
   }
 
-  // The name, while it follows the start folder, set to that folder's last part.
   follow() {
     const part = lastPart(this.path.value());
     if (this.nameMirror && part && part !== this.name.value()) this.name.set_value(part);
   }
 
-  // The system's folder picker, for this computer: home written as "~".
   choose(cx) {
     cx.spawn(async (cx) => {
       const picked = await pickFolder({ prompt: "Start new spaces in" });

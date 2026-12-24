@@ -1,9 +1,4 @@
-# Source a zsh plugin installed by mise's `http:` backend, by name:
-#
-#   mise-plugin <name> [file]
-#
-# The channel symlinks are probed directly, so shell startup never forks `mise`
-# just to ask where a plugin lives.
+# Probe mise http: plugin channel symlinks directly so startup never forks mise
 mise-plugin() {
 	emulate -L zsh -o no_aliases
 	local name=${1-}

@@ -1,13 +1,11 @@
 # vi: ft=zsh
-# .zshenv - sourced for ALL zsh invocations (interactive and non-interactive)
-# Keep this minimal: only environment variables needed by scripts/SSH commands.
+# Sourced for every zsh invocation; keep to what scripts and SSH need
 
 export LC_CTYPE=$LANG
 
-# User-installed binaries go ahead of everything already on PATH.
 export PATH="$HOME/.local/bin:$PATH"
 
-# mise owns the rest of PATH; --shims keeps activation to a single eval line.
+# mise owns the rest of PATH; --shims avoids full activation in scripts
 eval "$(mise activate zsh --shims)"
 
 export MISE_AUTO_ENV=true

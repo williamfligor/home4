@@ -1,17 +1,15 @@
-# Ghostty: Solarized Light, JetBrains Mono, super-key pane motions.
-
 theme = iTerm2 Solarized Light
 
 font-family = JetBrains Mono
 font-size = 11
 
-# Let ghostty handle shell integration (and therefore ssh TERM handling).
+# Let ghostty handle shell integration, including ssh TERM handling
 shell-integration-features = true
 
-# Slot 7 (used by Vim for the current line) reads too dark against this theme.
+# Slot 7 (Vim current line) reads too dark against this theme
 palette = 7=#eee8d5
 
-# Pane motions, matching the window motions used in Neovim.
+# Pane motions matching the Neovim window motions
 keybind = super+h=goto_split:left
 keybind = super+j=goto_split:down
 keybind = super+k=goto_split:up

@@ -1,29 +1,20 @@
 /**
- * minimal-footer: replaces Pi's built-in footer with one line holding context usage,
- * the active model with its thinking level, and extension statuses.
+ * Replaces Pi's built-in footer with one line: context usage, active model and thinking
+ * level, and extension statuses.
  *
- *   `16.6%/1.0M · opencode-go/deepseek-v4.1-flash • high · Go 1% / 3% / 72%`
+ * Context usage keeps the built-in 70%/90% thresholds and the `?/<window>` form while
+ * unknown. Extension statuses from footerData share the line, except keys in
+ * HIDDEN_STATUS_KEYS. Stock footer fields (cwd, tokens, cache, cost, compaction marker)
+ * are dropped on purpose.
  *
- * Context usage keeps the built-in thresholds (warning > 70%, error > 90%) and the
- * `?/<window>` form while usage is unknown. The model reads live, so its change
- * handlers only request a repaint.
- *
- * Extension statuses come from footerData and land on the same line. Keys in
- * HIDDEN_STATUS_KEYS are dropped: pi-rewind sets "rewind" and offers no setting to hide
- * its `◆ N checkpoints` status.
- *
- * Fitting: the gauge and statuses keep their numbers, so the model gives way first.
- * Each spelling is tried with the thinking level, then without it, then elided. If that
- * still fails, the gauge sheds its window (`16.6%/1.0M` to `17%`), and as a last resort
- * the model is dropped for that render. The line is truncated only when the rest overflows.
+ * Fitting gives the model way first: spellings are tried with the thinking level, then
+ * without it, then elided; then the context gauge sheds its window (`16.6%/1.0M` to
+ * `17%`), then the model is dropped. Truncation is the last resort.
  *
  * Abbreviation folds long lowercase words to their first letter plus the consonant
- * nearest the middle (`deepseek-v4.1-flash` to `ds-v4.1-flash`). Words under 8 letters,
- * versions and quant tags are kept. PI_FOOTER_ABBREV=auto abbreviates only when the full
- * name will not fit; =off disables it.
- *
- * Everything else the stock footer shows (cwd, tokens, cache, cost, compaction marker) is
- * dropped on purpose. Delete this file to get the stock footer back.
+ * nearest the middle (`deepseek-v4.1-flash` to `ds-v4.1-flash`). Versions and quant tags
+ * are kept. PI_FOOTER_ABBREV=auto abbreviates only when the full name will not fit; =off
+ * disables it.
  */
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -31,10 +22,7 @@ import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 type Theme = ExtensionContext["ui"]["theme"];
 
-/**
- * Status keys this footer will not render. `rewind` is pi-rewind's
- * `◆ N checkpoints`; the plugin has no config to disable it.
- */
+/** pi-rewind's checkpoint status has no config to hide it */
 const HIDDEN_STATUS_KEYS = new Set(["rewind"]);
 
 const SEPARATOR = " · ";
@@ -45,7 +33,6 @@ const MIN_ELIDED = 12;
 
 const ANSI = /\x1b\[[0-9;]*m/g;
 
-/** Visible cells of a styled string; the plain length is only a fallback. */
 function cells(text: string): number {
     try {
         return visibleWidth(text);
@@ -60,7 +47,6 @@ function sumCells(parts: string[]): number {
     return total;
 }
 
-/** `deepseek-v4.1-flash` → `deepse…flash`: keep both ends, which is what names the model. */
 function elideMiddle(text: string, max: number): string {
     if (cells(text) <= max) return text;
     if (max <= 1) return "…";
@@ -69,15 +55,11 @@ function elideMiddle(text: string, max: number): string {
     return `${text.slice(0, head)}…${tail > 0 ? text.slice(text.length - tail) : ""}`;
 }
 
-// ── abbreviation ─────────────────────────────────────────────────────────────
-
 const VOWELS = new Set(["a", "e", "i", "o", "u"]);
 
 /**
- * `deepseek` → `ds`, `opencode` → `oc`, `openrouter` → `or`: keep the first
- * letter and the letter that opens the second half, i.e. the consonant nearest
- * the middle (ties go to the later one). These names are compounds, so that
- * boundary is where the speaker breaks them.
+ * `deepseek` -> `ds`: keep the first letter and the consonant nearest the middle,
+ * where compound names split; ties go to the later one.
  */
 function foldWord(word: string): string {
     const middle = word.length / 2;
@@ -97,23 +79,13 @@ function foldWord(word: string): string {
 
 const WORD = /[A-Za-z]+/g;
 
-/**
- * Fold every long lowercase word in a name, not just the leading one:
- * `deepseek-v4.1-flash` → `ds-v4.1-flash`, `muse-spark-1.3-contributor` →
- * `muse-spark-1.3-cb`. Words under 8 letters (`flash`, `muse`, `pro`), version
- * runs (`1.3`) and quant tags (`30b`) are left alone, so a short variant name
- * keeps its distinguishing tail.
- */
 function abbrevName(name: string): string {
     return name.replace(WORD, (word) => (word.length >= 8 && /^[a-z]+$/.test(word) ? foldWord(word) : word));
 }
 
 /**
- * Progressive trailing-word drops: `muse-spark-1.3-contributor` →
- * `muse-spark-1.3`. Only long alphabetic tail words go (8+ letters, the same
- * bar as the fold), versions (`1.3`), quant tags (`30b`) and short variants
- * (`flash`, `mini`, `pro`) stay put, and never below two segments. This is the
- * rung for a name whose folded form is still too wide.
+ * Drop long alphabetic tail words only (8+ letters), keeping versions, quant tags,
+ * short variants, and at least two segments.
  */
 function trimTail(name: string): string[] {
     const out: string[] = [];
@@ -129,7 +101,6 @@ function trimTail(name: string): string[] {
     return out;
 }
 
-/** `prefer` (default) abbreviates first; `auto` only when the full name will not fit. */
 function abbrevMode(): "prefer" | "auto" | "off" {
     const raw = (process.env.PI_FOOTER_ABBREV ?? "").trim();
     if (/^(0|off|false|no|never)$/i.test(raw)) return "off";
@@ -145,8 +116,7 @@ function formatTokens(count: number): string {
     return `${Math.round(count / 1000000)}M`;
 }
 
-// Same normalization the built-in footer applies, so a status carrying a
-// newline or trailing padding cannot break the single-line layout.
+// Match the built-in footer so status text cannot break the single line
 function sanitizeStatusText(text: string): string {
     return text
         .replace(/[\r\n\t]/g, " ")
@@ -175,17 +145,11 @@ function contextPart(ctx: ExtensionContext, theme: Theme): { full: string; short
     };
 }
 
-/** A model spelling: one plain run of text plus an optional dimmed suffix. */
 type ModelForm = { text: string; suffix?: string };
 
 /**
- * The model spellings to try, plus the id the elided fallback shortens.
- *
- * Every name is offered with the thinking level first and without it second, so
- * the level is only surrendered once *no* spelling fits with it. A short
- * abbreviation therefore beats a long name that has lost its level: at 64
- * cells `oc-go/ds-v4.1-flash • high` (28) wins over
- * `opencode-go/deepseek-v4.1-flash` (32).
+ * Model spellings in falling detail. Every spelling is offered with the thinking
+ * level first and without it second, so the level is surrendered only if none fits.
  */
 function modelForms(ctx: ExtensionContext): { forms: ModelForm[]; elideBase: string | null } {
     const model = ctx.model;
@@ -245,10 +209,7 @@ function renderForm(form: ModelForm, theme: Theme): string {
     return form.suffix ? form.text + theme.fg("dim", form.suffix) : form.text;
 }
 
-/**
- * The widest model spelling that fits `budget` cells, full, then abbreviated,
- * then elided, or null: the quota and context gauge matter more than a name.
- */
+/** Quota and context gauge matter more than the model name */
 function fitModelPart(ctx: ExtensionContext, theme: Theme, budget: number): string | null {
     if (budget <= 0) return null;
     const { forms, elideBase } = modelForms(ctx);
@@ -261,15 +222,13 @@ function fitModelPart(ctx: ExtensionContext, theme: Theme, budget: number): stri
 }
 
 export default function (pi: ExtensionAPI) {
-    // The live footer registers a repaint here; a full layout change is not
-    // needed when only the model or thinking level moves.
+    // Model and thinking changes only need a repaint
     let requestRender: (() => void) | null = null;
 
     pi.on("model_select", () => requestRender?.());
     pi.on("thinking_level_select", () => requestRender?.());
 
     pi.on("session_start", async (_event, ctx) => {
-        // The footer only exists in the interactive TUI.
         if (ctx.mode !== "tui") return;
         ctx.ui.setFooter((tui, theme, footerData) => {
             const render = () => {

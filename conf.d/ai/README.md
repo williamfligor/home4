@@ -45,15 +45,9 @@ Pi sessions running on `llama-cpp` skip `pi-blackhole` entirely: its config
 lists that provider in `skipForProviders`, so compaction stays with Pi's native
 summarizer and no observational-memory workers run.
 
-Resolution is `LLAMA_BASE_URL` → the persisted catalog → localhost. The middle
-step exists because not every session has a shell behind it: the paseo, herdr,
-and OpenCode background daemons may start without `LLAMA_BASE_URL` in their
-environment. Before that fallback existed, such a session dialled
-`127.0.0.1:9931`, where nothing listens, and died on the first request with:
-
-```
-Connection error.: connect ECONNREFUSED 127.0.0.1:9931
-```
+Resolution is `LLAMA_BASE_URL` → the persisted catalog → localhost. The persisted
+catalog keeps daemon-launched sessions (paseo, herdr, OpenCode) working when
+they start without `LLAMA_BASE_URL` in their environment.
 
 ## New machine
 
@@ -78,7 +72,6 @@ through the env-derived URL and persists each model's `baseUrl` into
 the phone, anything started by paseo or herdr — still fall back to localhost.
 
 If the host later moves, any mise-shell Pi run refreshes the persisted value
-(the env wins); daemon sessions pick it up on their next start. A machine that
-only ever runs daemon sessions will not, which is the case for a systemd
-drop-in with `Environment="LLAMA_BASE_URL=…"` on the paseo and herdr-core
-units — not used here, since the file plus one interactive run covers it.
+(the env wins), and daemon sessions pick it up on their next start. A machine
+that only runs daemon sessions needs an environment override on its paseo and
+herdr-core units.

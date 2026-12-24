@@ -27,20 +27,13 @@ import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-c
 
 const execFileAsync = promisify(execFile);
 
-/** A host that can open a terminal for the forked session. */
 type Host = { kind: "herdr"; bin: string; workspace?: string } | { kind: "herdr-core"; bin: string };
 
-/** Where the forked session ended up. */
 export type ForkTarget = { tabId?: string; paneId?: string; label?: string; terminal?: string };
 
 const COMMAND = "herdr-fork";
 const CLI_TIMEOUT_MS = 120_000;
 
-// ---------------------------------------------------------------------------
-// host detection
-// ---------------------------------------------------------------------------
-
-/** First executable among `names` on PATH, else the first existing absolute candidate. */
 function findExecutable(
     names: readonly string[],
     fallbacks: readonly (string | undefined)[] = [],
@@ -52,9 +45,7 @@ function findExecutable(
             try {
                 accessSync(candidate, fsConstants.X_OK);
                 return candidate;
-            } catch {
-                // keep looking
-            }
+            } catch {}
         }
     }
     for (const candidate of fallbacks) {
@@ -62,9 +53,7 @@ function findExecutable(
         try {
             accessSync(candidate, fsConstants.X_OK);
             return candidate;
-        } catch {
-            // keep looking
-        }
+        } catch {}
     }
     return undefined;
 }
@@ -89,10 +78,6 @@ export function detectHost(env: NodeJS.ProcessEnv = process.env): Host | undefin
     }
     return undefined;
 }
-
-// ---------------------------------------------------------------------------
-// argument parsing
-// ---------------------------------------------------------------------------
 
 export type ForkArgs = { focus: boolean; label?: string; extra: string[] };
 
@@ -165,13 +150,8 @@ export function parseArgs(input: string): ForkArgs {
     return { focus, label, extra };
 }
 
-// ---------------------------------------------------------------------------
-// process helpers
-// ---------------------------------------------------------------------------
-
 type CliResult = { ok: boolean; json?: any; stdout: string; stderr: string };
 
-/** Run a CLI and parse its JSON, without throwing on a non-zero exit. */
 async function runCli(bin: string, args: string[]): Promise<CliResult> {
     try {
         const { stdout, stderr } = await execFileAsync(bin, args, {
@@ -199,19 +179,13 @@ function parseJson(text: string | undefined): any {
     }
 }
 
-/** `fork-1a2b3c`: unique enough, and legal for both Herdr agent and `hc` names. */
 export function forkName(): string {
     return `fork-${randomBytes(3).toString("hex")}`;
 }
 
-/** Short session id used in labels and notifications. */
 function shortId(sessionId: string | undefined): string {
     return (sessionId ?? "").slice(0, 8) || "session";
 }
-
-// ---------------------------------------------------------------------------
-// hosts
-// ---------------------------------------------------------------------------
 
 const AGENT_BUSY_RETRIES = 40;
 const AGENT_BUSY_DELAY_MS = 250;
@@ -219,11 +193,8 @@ const AGENT_BUSY_DELAY_MS = 250;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Herdr: one tab per fork, in the calling workspace.
- *
- * `tab create` returns the new root pane at a fresh shell; `agent start` needs
- * that shell to have reached its prompt, and reports `agent_pane_busy` until it
- * has, so the first calls are retried rather than failing the command.
+ * One Herdr tab per fork in the calling workspace. `agent start` reports
+ * `agent_pane_busy` until the fresh shell reaches its prompt, so retry briefly.
  */
 async function forkInHerdr(
     host: Extract<Host, { kind: "herdr" }>,
@@ -277,14 +248,13 @@ async function forkInHerdr(
     );
 }
 
-/** `hc` rejects a name that is taken or malformed; only those are worth another try. */
+/** Retry only when `hc` rejects the name as taken or malformed. */
 function isNameError(result: CliResult): boolean {
     const error = result.json?.error;
     const kind = String(error?.kind ?? error?.code ?? "");
     return kind.includes("name") || String(error?.message ?? "").includes("name");
 }
 
-/** Herdr Core: one `hc` terminal per fork, outliving this one. */
 async function forkInHerdrCore(
     host: Extract<Host, { kind: "herdr-core" }>,
     opts: ForkContext,
@@ -321,10 +291,6 @@ function describeFailure(what: string, result: CliResult, where?: string): strin
     const suffix = where ? ` (${where} left open)` : "";
     return `${what} failed${suffix}: ${detail || "no output"}`;
 }
-
-// ---------------------------------------------------------------------------
-// command
-// ---------------------------------------------------------------------------
 
 export default function (pi: ExtensionAPI): void {
     pi.registerCommand(COMMAND, {

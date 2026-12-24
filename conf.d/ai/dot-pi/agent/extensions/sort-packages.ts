@@ -12,12 +12,6 @@ const SETTINGS_FILE = join(getAgentDir(), "settings.json");
 
 type Settings = Record<string, unknown>;
 
-/**
- * One string per entry, so the comparator is total: mixed arrays of strings and
- * objects then sort deterministically instead of leaving the objects in place.
- * A string sorts by itself (npm names, @local paths); an object sorts by its
- * "source" when that is a string, and otherwise by its JSON text.
- */
 function sortKey(entry: unknown): string {
     if (typeof entry === "string") return entry;
     if (entry === null || typeof entry !== "object") return "";
@@ -26,8 +20,7 @@ function sortKey(entry: unknown): string {
 }
 
 function sortedCopy(packages: unknown[]): unknown[] {
-    // Array.prototype.sort is stable, so equal keys (and duplicates) keep their
-    // relative order.
+    // Stable sort keeps duplicate entries in relative order
     return [...packages].sort((left, right) => sortKey(left).localeCompare(sortKey(right)));
 }
 
@@ -49,8 +42,7 @@ export default function (pi: ExtensionAPI) {
         try {
             settings = await load();
         } catch {
-            // Absent, hand-broken, or locked by another pi process: there is
-            // nothing to sort, and none of those deserves a startup warning.
+            // Absent, malformed, or locked by another pi process: nothing to sort
             return;
         }
 
@@ -64,8 +56,7 @@ export default function (pi: ExtensionAPI) {
         try {
             await save(settings);
         } catch (error) {
-            // The sort visibly did not happen; without this the user would only
-            // notice a later session re-sorting the same entries.
+            // Without a warning the sort silently retries on every session start
             const reason = error instanceof Error ? error.message : String(error);
             ctx.ui.notify(`sort-packages: could not write settings.json: ${reason}`, "warning");
             return;

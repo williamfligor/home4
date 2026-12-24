@@ -77,8 +77,6 @@ function state(): GateState {
     return shared[STATE_KEY] as GateState;
 }
 
-// ── shared helpers ──
-
 function syncEnv(gate: GateState) {
     if (gate.enabled) {
         process.env[ENV_KEY] = "1";
@@ -96,7 +94,6 @@ function refreshStatus(pi: ExtensionAPI, ctx: ExtensionContext) {
     ctx.ui.setStatus("web", anyActive ? GLOBE : undefined);
 }
 
-/** Strip every gated tool from the active set, unless the user opened the gate. */
 function assertGate(pi: ExtensionAPI) {
     const gate = state();
     if (gate.enabled) return;
@@ -104,8 +101,6 @@ function assertGate(pi: ExtensionAPI) {
     const kept = active.filter((name) => !gate.toolNames.includes(name));
     if (kept.length < active.length) pi.setActiveTools(kept);
 }
-
-// ── public API: other extensions register their tools here ──
 
 export function registerWebGate(_pi: ExtensionAPI, toolName: string) {
     const gate = state();
@@ -140,8 +135,6 @@ function discoverGated(pi: ExtensionAPI, ctx: ExtensionContext) {
         );
     }
 }
-
-// ── extension entry ──
 
 export default function (pi: ExtensionAPI) {
     // Registered so pi accepts --web-on and lists it in --help.
@@ -224,7 +217,6 @@ export default function (pi: ExtensionAPI) {
         },
     });
 
-    /** Discover, then apply the gate (or the globe), then reconcile the env var. */
     function reconcile(ctx: ExtensionContext) {
         discoverGated(pi, ctx);
         if (gate.enabled) {

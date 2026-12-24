@@ -14,17 +14,13 @@
  *
  * The catalog is persisted, so model selection and `pi --list-models` work offline.
  *
- * Everything else is read from the catalog, because llama-swap publishes it: the window
- * (`capabilities.context` -> `context_length`), image input (`capabilities.in` ->
- * `architecture.input_modalities`) and the thinking dialect (`metadata.reasoning` ->
- * `meta.llamaswap.reasoning`). All three answer while a model is COLD; asking the model
- * itself (`/props`) cold-loads it and evicts whatever was loaded, which is why this file
- * no longer probes anything.
+ * Window, image input and thinking dialect come from the catalog
+ * (`capabilities.context` -> `context_length`, `capabilities.in` ->
+ * `architecture.input_modalities`, `metadata.reasoning` -> `meta.llamaswap.reasoning`).
+ * All three answer while a model is COLD; `/props` cold-loads it and evicts the loaded one.
  *
- * The contract is therefore: a model that declares no `metadata.reasoning.dialect` gets
- * no thinking control. That is deliberate — the alternative was a silent no-op control
- * for models whose template takes a level this provider guessed wrong. `/llama-swap-census`
- * lists the undeclared ones.
+ * Models without `metadata.reasoning.dialect` get no thinking control rather than a
+ * guessed dialect; `/llama-swap-census` lists them.
  */
 
 import type { Model, Provider } from "@earendil-works/pi-ai";
@@ -38,7 +34,6 @@ const CATALOG_TIMEOUT_MS = 15_000;
 
 type ChatModel = Model<"openai-completions">;
 
-/** The subset of a llama-swap model entry this provider reads. */
 interface LlamaSwapEntry {
     id: string;
     context_length?: number;
@@ -65,7 +60,6 @@ type ThinkingConfig =
 
 const NO_THINKING: ThinkingConfig = { mode: "none" };
 
-/** The one dialect llama.cpp has that spells itself differently: enable_thinking. */
 const ENABLE_THINKING_MAP: Record<string, string | null> = {
     off: "off",
     minimal: null,
@@ -82,7 +76,6 @@ const ENABLE_THINKING_MAP: Record<string, string | null> = {
  */
 let learnedServerUrl: string | undefined;
 
-/** LLAMA_BASE_URL without a trailing slash or /v1, so both forms work. */
 function serverRoot(): string {
     const configured = process.env.LLAMA_BASE_URL?.trim() || learnedServerUrl || DEFAULT_SERVER_URL;
     return configured.replace(/\/+$/u, "").replace(/\/v1$/u, "");
@@ -127,7 +120,6 @@ function reasoningConfig(entry: LlamaSwapEntry): ThinkingConfig {
     return NO_THINKING;
 }
 
-/** The three thinking fields on a model: reasoning, the level map, and the wire dialect. */
 function applyThinking(model: ChatModel, config: ThinkingConfig): ChatModel {
     const compat = { ...model.compat, supportsReasoningEffort: false, thinkingFormat: undefined };
     if (config.mode === "none") return { ...model, reasoning: false, compat };
@@ -198,7 +190,6 @@ async function fetchCatalog(signal: AbortSignal): Promise<LlamaSwapEntry[]> {
     );
 }
 
-/** Why a model got no thinking control, or null when it declared one. */
 function undeclaredReason(entry: LlamaSwapEntry): string | null {
     const dialect = entry.meta?.llamaswap?.reasoning?.dialect;
     if (dialect === "none") return null;

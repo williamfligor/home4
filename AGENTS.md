@@ -21,5 +21,5 @@ belong, and `prek.toml` keeps exclusions only for the byte-level hooks (pi write
 trailing newline). `mise*.toml` is likewise skipped by `check-toml`, because mise
 accepts TOML 1.1 multiline inline tables that a 1.0 parser rejects.
 
-**Content is authored here, never copied.** No text is taken from another
-dotfiles repository; every file in this repo was written for it.
+**Content is authored here, never copied from another dotfiles repository.**
+Third-party code and skills kept here carry source and license attribution.

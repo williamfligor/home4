@@ -13,7 +13,6 @@
 "brew-cask:font-jetbrains-mono-nerd-font" = { os = "macos" }
 "brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
 
-# macOS-only dotfiles.
 
 [dotfiles]
 

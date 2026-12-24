@@ -1,5 +1,3 @@
-# SSH configuration and the session recovery helper.
-
 [dotfiles]
 "~/.ssh/config" = { source = "dot-ssh/config", mode = "symlink" }
 "~/.local/bin/ssh-reset" = { source = "dot-local/bin/ssh-reset", mode = "symlink" }

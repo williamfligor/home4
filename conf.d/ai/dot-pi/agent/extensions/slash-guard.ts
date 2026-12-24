@@ -13,13 +13,11 @@ export type GuardAction = "continue" | "handled";
 
 type CommandNames = () => readonly { name: string }[];
 
-/** Leading token after the slash, lowercased, or "" when there is none. */
 function slashWord(text: string): string {
     const [firstToken = ""] = text.split(/[\s\n]/);
     return firstToken.slice(1).toLowerCase();
 }
 
-/** `/etc/hosts`, `/usr/local/bin`: a second slash after the leading one. */
 function isPathLike(text: string): boolean {
     return text.indexOf("/", 1) !== -1;
 }

@@ -1,7 +1,3 @@
--- ── Autocommands ───────────────────────────────────────────────
--- Each automation is a spec in a list; the groups are created once, cleared, and
--- shared by the entries that belong to them.
-
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
@@ -10,7 +6,6 @@ for _, name in ipairs({ "RestoreCursor", "HighlightYank", "TrimWhitespace", "Ind
   groups[name] = augroup(name, { clear = true })
 end
 
--- Return to the cursor position saved in the buffer's '" mark.
 local function restore_cursor()
   local mark = vim.api.nvim_buf_get_mark(0, '"')
   local line_count = vim.api.nvim_buf_line_count(0)
@@ -19,14 +14,12 @@ local function restore_cursor()
   end
 end
 
--- Strip trailing whitespace without moving the view.
 local function trim_trailing_whitespace()
   local view = vim.fn.winsaveview()
   pcall(vim.cmd, [[%s/\s\+$//e]])
   vim.fn.winrestview(view)
 end
 
--- Buffer-local indentation for a filetype group.
 local function set_indent(buffer, width)
   buffer.tabstop = width
   buffer.shiftwidth = width

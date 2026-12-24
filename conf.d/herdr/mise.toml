@@ -1,7 +1,4 @@
-# Bundle ownership and lifecycle: README.md.
-
 [tools]
-# Herdr TUI and core, the runtime used by coding-agent terminals.
 herdr = { version = "latest", minimum_release_age = "0h" }
 "http:herdr-core" = {
   version = "latest",

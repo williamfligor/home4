@@ -1,6 +1,4 @@
-# What zsh needs from mise: the prompt binary, two plugins, and the dotfile
-# links. One section per entry; upstream tarballs all wrap their contents in a
-# directory, hence strip_components.
+# Upstream tarballs wrap their contents in a directory, hence strip_components
 
 [tools]
 

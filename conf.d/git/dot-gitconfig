@@ -4,8 +4,6 @@
     name = William Fligor
 [init]
     defaultBranch = main
-[delta]
-    light = true
 [branch]
     sort = -committerdate
 [fetch]

@@ -1,10 +1,7 @@
 # vi: ft=zsh
-# Interactive zsh startup. Order is the contract: bindkey -v runs before fzf,
-# 05-aliases.zsh populates LS_COLORS before completion styling, syntax-highlighting
-# wraps custom ZLE widgets, and starship initialises last so its hooks wrap
-# everything above.
+# Interactive startup order matters: bindkey -v before fzf, LS_COLORS before
+# completion styling, syntax-highlighting around custom ZLE widgets, starship last.
 
-# --- options and history ------------------------------------------------------
 setopt PROMPT_SUBST
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS
 setopt SHARE_HISTORY EXTENDED_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_EXPIRE_DUPS_FIRST
@@ -17,19 +14,15 @@ case $TERM in
   xterm-color | *-256color) color_prompt=yes ;;
 esac
 
-# --- local fragments ---------------------------------------------------------
-# 10-mise-plugin.zsh defines mise-plugin(); 90-history-backup.zsh adds backups.
 for _zsh_fragment in "$HOME"/.zshrc.d/*.zsh(N); do
   source "$_zsh_fragment"
 done
 unset _zsh_fragment
 
-# --- shared code -------------------------------------------------------------
 if [[ -f $HOME/.local.sh ]]; then
   source "$HOME/.local.sh"
 fi
 
-# --- completion --------------------------------------------------------------
 autoload -Uz compinit
 zmodload zsh/complist
 
@@ -48,7 +41,6 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# --- key bindings ------------------------------------------------------------
 bindkey -v
 
 bindkey -M viins '^?' backward-delete-char
@@ -77,21 +69,16 @@ if (( $+commands[fzf] )); then
   source <(fzf --zsh)
 fi
 
-# --- mise-managed plugins ----------------------------------------------------
 mise-plugin zsh-you-should-use
 mise-plugin zsh-syntax-highlighting
 
-# Interactive mise activation: ~/.zshenv uses --shims for non-interactive shells,
-# while full activation here exports [env] vars, hooks chpwd, and wires tools.
-# Runs after ~/.local.sh so machine-local MISE_* overrides take effect first.
+# Full activation here exports [env] and hooks chpwd, after ~/.local.sh so
+# machine-local overrides win; ~/.zshenv keeps --shims for non-interactive shells
 if (( $+commands[mise] )); then
   eval "$(mise activate zsh)"
 fi
 
-# --- starship prompt ---------------------------------------------------------
-# Last, so its precmd/preexec hooks wrap everything above. mise installs the
-# binary (conf.d/zsh/mise.toml) and ~/.zshenv has already put its shim on PATH.
-# Styling lives in ~/.config/starship.toml, not here.
+# Last, so its precmd/preexec hooks wrap everything above
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
 fi

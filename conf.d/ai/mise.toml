@@ -1,5 +1,4 @@
-# Coding agents (Pi, OpenCode and Antigravity CLI) and the agent skills they load.
-# Mux-specific config lives in conf.d/{herdr,paseo,rex}.
+# Mux-specific config lives in conf.d/herdr and conf.d/paseo
 
 [tools]
 "antigravity-cli" = { version = "latest", lazy = true }

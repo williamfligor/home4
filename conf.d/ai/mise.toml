@@ -19,3 +19,8 @@ ref = "main"
 source = "github:github/awesome-copilot"
 path = "skills/lean-comments"
 ref = "main"
+
+[skills.vid2recipe]
+source = "github:williamfligor/vid2recipe"
+path = "."
+ref = "main"

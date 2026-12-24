@@ -22,8 +22,8 @@ strip_components = 1
 
 # Symlinks for the files this repo owns; copies for the two entry points the user
 # is expected to edit in place.
-[dotfiles."~/.config/zsh"]
-source = "dot-config/zsh"
+[dotfiles."~/.dircolors"]
+source = "dot-dircolors"
 mode = "symlink"
 
 [dotfiles."~/.config/starship.toml"]

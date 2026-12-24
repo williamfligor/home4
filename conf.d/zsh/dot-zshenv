@@ -2,4 +2,18 @@
 # .zshenv - sourced for ALL zsh invocations (interactive and non-interactive)
 # Keep this minimal: only environment variables needed by scripts/SSH commands.
 
-source ~/.config/zsh/env.sh
+export LC_CTYPE=$LANG
+
+# User-installed binaries go ahead of everything already on PATH.
+export PATH="$HOME/.local/bin:$PATH"
+
+# mise owns the rest of PATH; --shims keeps activation to a single eval line.
+eval "$(mise activate zsh --shims)"
+
+export MISE_AUTO_ENV=true
+
+if command -v nvim >/dev/null 2>&1; then
+  export EDITOR="nvim" VISUAL="nvim"
+else
+  export EDITOR="vim" VISUAL="vim"
+fi

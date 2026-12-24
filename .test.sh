@@ -89,7 +89,7 @@ if [ "$shipped" -eq 0 ]; then
     fail=1
 fi
 
-echo "[2] shell env (env.sh via zshenv)..."
+echo "[2] shell env (zshenv)..."
 if [ "$MISE_AUTO_ENV" = "true" ]; then
     echo "  ✓ MISE_AUTO_ENV=true exported"
 else
@@ -121,7 +121,7 @@ else
 fi
 
 echo "[2] mise tools installed..."
-for tool in fd rg bat fzf delta; do
+for tool in rg fzf delta; do
     if command -v "$tool" &>/dev/null; then
         echo "  ✓ $tool ($(which "$tool"))"
     else
@@ -131,10 +131,10 @@ for tool in fd rg bat fzf delta; do
 done
 
 echo "[3] mise which check..."
-if mise which fd 2>/dev/null; then
-    echo "  ✓ mise which fd works"
+if mise which rg 2>/dev/null; then
+    echo "  ✓ mise which rg works"
 else
-    echo "  ✗ mise which fd failed"
+    echo "  ✗ mise which rg failed"
     fail=1
 fi
 

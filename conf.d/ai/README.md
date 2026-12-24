@@ -1,9 +1,9 @@
 # AI
 
-This bundle installs the Pi and OpenCode coding agents and their configuration:
-Pi extensions under `dot-pi/agent/extensions/` and model overrides in
-`dot-pi/agent/models.json`, OpenCode config and llama-swap plugin under
-`dot-config/opencode/`, and the shared agent skills in `dot-agents/skills/`.
+This bundle installs the Pi and OpenCode coding agents, the Antigravity CLI and
+their configuration: Pi extensions under `dot-pi/agent/extensions/`, OpenCode
+config and llama-swap plugin under `dot-config/opencode/`, and the shared agent
+skills in `dot-agents/skills/`.
 
 ## Skills
 

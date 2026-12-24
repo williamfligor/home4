@@ -26,20 +26,7 @@ if [[ -d "${HOME}/.config/mise" ]] && [[ ! -d "${HOME}/.config/mise/.git" ]]; th
 fi
 
 echo "=== mise bootstrap --adopt ${REPO_URL} ==="
-if [[ "$(uname -s)" == Darwin ]]; then
-    # Twice on a bare Mac: pass 1 clones the repo and pours brew:ruby for the
-    # Orca and Sheprd vendor casks, which fail until that Ruby is installed;
-    # pass 2 installs them. Only tolerate pass 1 failing if --adopt cloned the repo.
-    if ! MISE_AUTO_ENV=true mise bootstrap --adopt "${REPO_URL}" --yes; then
-        if [[ ! -d "${HOME}/.config/mise/.git" ]]; then
-            echo "ERROR: mise bootstrap --adopt failed before cloning ~/.config/mise." >&2
-            exit 1
-        fi
-        MISE_AUTO_ENV=true mise bootstrap --yes
-    fi
-else
-    MISE_AUTO_ENV=true mise bootstrap --adopt "${REPO_URL}" --yes
-fi
+MISE_AUTO_ENV=true mise bootstrap --adopt "${REPO_URL}" --yes
 
 echo ""
-echo "Done. Open a new shell (env.sh activates mise via ~/.zshenv)."
+echo "Done. Open a new shell (~/.zshenv activates mise via --shims)."

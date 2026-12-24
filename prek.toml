@@ -3,8 +3,9 @@
 #   prek run              staged/changed files only (git hook, after `prek install`)
 #   prek run --all-files  same as `mise run check`
 #
-# Hooks use `language = "mise"`, so tools come from mise.toml and the conf.d
-# bundles: mise stays the only place versions are pinned.
+# Hooks that need external tools use `language = "mise"` with
+# `additional_dependencies`: prek installs them into isolated per-hook mise
+# environments, so they stay out of the global mise.toml.
 #:schema https://www.schemastore.org/prek.json
 
 default_install_hook_types = ["pre-commit"]
@@ -47,41 +48,26 @@ hooks = [
 [[repos]]
 repo = "local"
 hooks = [
-  {
-    id = "no-private-domain",
-    name = "no private domain",
-    language = "system",
-    entry = "tasks/check-private-domain",
-    pass_filenames = false,
-  },
   # Style lives in .prettierrc (4 spaces, 110 columns; YAML 2 spaces). Markdown
   # keeps its existing line breaks: prettier's default proseWrap is "preserve".
   {
     id = "prettier",
     name = "prettier",
     language = "mise",
+    additional_dependencies = ["npm:prettier@3.10.3"],
     entry = "prettier --write",
     types_or = ["ts", "json", "markdown", "yaml"],
   },
   # `bash` is the tag identify derives from the shebang, so this covers the
-  # extensionless task scripts and skips the .zsh files and the sourced
-  # dot-config/zsh/*.sh (they are zsh, which shellcheck cannot parse).
+  # extensionless task scripts and skips the .zsh files (zsh, which shellcheck
+  # cannot parse).
   {
     id = "shellcheck",
     name = "shellcheck",
     language = "mise",
+    additional_dependencies = ["aqua:koalaman/shellcheck@0.12.0"],
     entry = "shellcheck",
     types = ["bash"],
-  },
-  # Internal hostnames must never reach the tree; getting one out of history
-  # costs a rewrite. The pattern list is git-ignored (see tasks/check-private-domains).
-  {
-    id = "private-domains",
-    name = "private domains",
-    language = "mise",
-    entry = "bash tasks/check-private-domains",
-    pass_filenames = false,
-    always_run = true,
   },
   # Style comes from ruff.toml at the repo root. `ruff check --fix` applies only
   # the safe fixes; anything it leaves behind is a finding, not a formatting nit.
@@ -89,6 +75,7 @@ hooks = [
     id = "ruff-format",
     name = "ruff format",
     language = "mise",
+    additional_dependencies = ["aqua:astral-sh/ruff@0.17.7"],
     entry = "ruff format",
     types = ["python"],
   },
@@ -96,6 +83,7 @@ hooks = [
     id = "ruff-check",
     name = "ruff check",
     language = "mise",
+    additional_dependencies = ["aqua:astral-sh/ruff@0.17.7"],
     entry = "ruff check --fix --exit-non-zero-on-fix",
     types = ["python"],
   },

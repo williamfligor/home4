@@ -1,8 +1,0 @@
-# Bundle contract and setup requirements: README.md.
-
-[dotfiles]
-# The installer replaces init.lua atomically; see README.md for why this is a copy.
-"~/.config/rex/init.lua" = { source = "dot-config/rex/init.lua", mode = "copy" }
-
-[task_config]
-includes = ["tasks"]

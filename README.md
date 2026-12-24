@@ -34,33 +34,28 @@ tool with dotfiles lives in a self-contained bundle under `conf.d/`:
 
 ```
 mise.toml            global: min_version, [settings], [tools] (config-less tools)
-mise.linux.toml      Linux placeholder (empty on purpose — Termux may report os=linux)
 miserc.toml          early-init auto_env (global file name has no leading dot)
 tasks/               mise file-tasks (pi update; mac helpers ship in their bundle)
 
-conf.d/ai/           pi + opencode + generic agent skills
-conf.d/bat/          bat
-conf.d/dotfiles/     ~/.dircolors, ~/.ssh/config, ~/.local/bin
+conf.d/ai/           pi + opencode + antigravity-cli + generic agent skills
 conf.d/fnox/         fnox + 1Password-backed secret references
 conf.d/git/          delta + difftastic + ~/.gitconfig, ~/.config/git
 conf.d/herdr/        Herdr TUI/core, wake integration, config, and herdr-fork
 conf.d/macos/        macOS apps + fonts as Homebrew casks, macOS-only dotfiles (mise.macos.toml)
 conf.d/nvim/         neovim
-conf.d/orca/         Orca keybindings + macOS app
 conf.d/paseo/        Paseo CLI, Linux daemon service, Solarized theme plugin
-conf.d/rex/          rex-agent-resume integration (requires Rex)
-conf.d/termux/       ~/.termux (mise.android.toml)
+conf.d/ssh/          ~/.ssh/config + ~/.local/bin/ssh-reset
 conf.d/yazi/         yazi
-conf.d/zsh/          zsh + prompt + plugins
+conf.d/zsh/          zsh + prompt + plugins + ~/.dircolors
 ```
 
 Each bundle holds its own `mise.toml` plus the files it configures (`dot-…/`
 payload dirs). Relative `[dotfiles]` sources and `{{ config_root }}` resolve
 inside the bundle, and a bundle can add `mise.<env>.toml` for env-scoped bits
-(macOS, Termux). Bundles load before the root config, so every destination is
+(macOS). Bundles load before the root config, so every destination is
 owned by exactly one place; `mise use`/`mise set` never write to a bundle.
 
-Dotfiles are folder-level symlinks for fully-owned static dirs, `symlink-each` for dirs that hold unmanaged neighbors or runtime writes (nvim, ~/.pi, ~/.local/bin, ~/.agents/skills), and individual links for $HOME-root files and `~/.ssh/config`.
+Dotfiles are folder-level symlinks for fully-owned static dirs, `symlink-each` for dirs that hold unmanaged neighbors or runtime writes (nvim, ~/.pi, ~/.agents/skills), and individual links for $HOME-root files and `~/.ssh/config`.
 
 ## Daily usage
 
@@ -81,7 +76,7 @@ fetched into `~/.local/share/mise/skills` and pinned by commit and digest in
 `mise.lock`; `mise skills upgrade` moves them. The skills written here stay
 dotfiles, so an edit is live. Details in `conf.d/ai/README.md`.
 
-Shell activates mise via `~/.zshenv` → `~/.config/zsh/env.sh` (`mise activate zsh --shims`, `MISE_AUTO_ENV=true`) for non-interactive shells, and full `mise activate zsh` in `~/.zshrc` for interactive shells.
+Shell activates mise via `~/.zshenv` (`mise activate zsh --shims`, `MISE_AUTO_ENV=true`) for non-interactive shells, and full `mise activate zsh` in `~/.zshrc` for interactive shells.
 
 ## Secrets (fnox + 1Password)
 
@@ -131,9 +126,8 @@ in `~/.local.sh` or tracked files.
 
 ## Notes / caveats
 
-- Repo is **public**; never commit credentials or hostnames (`*.local.toml` is git-ignored, and a pre-commit check blocks the private domain). Every machine needs an SSH key registered with GitHub (fresh machine: generate + `ssh-add` / add to GitHub → SSH Keys, then bootstrap); the `curl | bash` form works as a fallback.
+- Repo is **public**; never commit credentials or hostnames (`*.local.toml` is git-ignored). Every machine needs an SSH key registered with GitHub (fresh machine: generate + `ssh-add` / add to GitHub → SSH Keys, then bootstrap); the `curl | bash` form works as a fallback.
 - No encryption; git only tracks filenames + the executable bit (no `0600` semantics).
 - Linux baseline is glibc ≥ 2.39 (Ubuntu 24.04+ / Debian trixie+); yazi's official binaries won't start on older glibc.
-- Termux needs `MISE_ENV=android`; Termux may report os=linux, so `mise.linux.toml` stays empty — and with `auto_env` on, `conf.d/paseo/mise.linux.toml` loads there too, so a Termux machine sets `MISE_AUTO_ENV=false`.
 - `~/.pi`, `~/.config/nvim/lazy-lock.json` etc. are runtime state — not managed, never linked as whole dirs.
-- Mac apps and fonts are Homebrew casks in `conf.d/macos/mise.macos.toml`, installed without Homebrew. Apps land in `~/Applications`, and an identical bundle already there is adopted rather than replaced. Orca and Sheprd come from vendor taps, which need a second `mise bootstrap` on a bare machine.
+- Mac apps and fonts are Homebrew casks in `conf.d/macos/mise.macos.toml`, installed without Homebrew. Apps land in `~/Applications`, and an identical bundle already there is adopted rather than replaced.

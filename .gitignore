@@ -6,5 +6,3 @@ __pycache__/
 .pi/
 *.local.toml
 *.local.lock
-# Internal hostnames checked by tasks/check-private-domains.
-.private-domains

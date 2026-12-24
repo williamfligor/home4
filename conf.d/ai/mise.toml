@@ -1,7 +1,8 @@
-# Coding agents (Pi and OpenCode) and the agent skills they load.
-# Mux-specific config lives in conf.d/{herdr,orca,paseo,rex}.
+# Coding agents (Pi, OpenCode and Antigravity CLI) and the agent skills they load.
+# Mux-specific config lives in conf.d/{herdr,paseo,rex}.
 
 [tools]
+"antigravity-cli" = { version = "latest", lazy = true }
 "npm:@earendil-works/pi-coding-agent" = { version = "latest", minimum_release_age = "0s" }
 opencode = { version = "latest", minimum_release_age = "0s" }
 

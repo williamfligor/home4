@@ -1,6 +1,6 @@
 # vi: ft=zsh
 # Interactive zsh startup. Order is the contract: bindkey -v runs before fzf,
-# aliases.sh populates LS_COLORS before completion styling, syntax-highlighting
+# 05-aliases.zsh populates LS_COLORS before completion styling, syntax-highlighting
 # wraps custom ZLE widgets, and starship initialises last so its hooks wrap
 # everything above.
 
@@ -25,9 +25,6 @@ done
 unset _zsh_fragment
 
 # --- shared code -------------------------------------------------------------
-source "$HOME/.config/zsh/aliases.sh"
-source "$HOME/.config/zsh/functions.sh"
-
 if [[ -f $HOME/.local.sh ]]; then
   source "$HOME/.local.sh"
 fi
@@ -84,7 +81,7 @@ fi
 mise-plugin zsh-you-should-use
 mise-plugin zsh-syntax-highlighting
 
-# Interactive mise activation: env.sh uses --shims for non-interactive shells,
+# Interactive mise activation: ~/.zshenv uses --shims for non-interactive shells,
 # while full activation here exports [env] vars, hooks chpwd, and wires tools.
 # Runs after ~/.local.sh so machine-local MISE_* overrides take effect first.
 if (( $+commands[mise] )); then
@@ -93,7 +90,7 @@ fi
 
 # --- starship prompt ---------------------------------------------------------
 # Last, so its precmd/preexec hooks wrap everything above. mise installs the
-# binary (conf.d/zsh/mise.toml) and env.sh has already put its shim on PATH.
+# binary (conf.d/zsh/mise.toml) and ~/.zshenv has already put its shim on PATH.
 # Styling lives in ~/.config/starship.toml, not here.
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"

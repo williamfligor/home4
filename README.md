@@ -46,7 +46,7 @@ conf.d/nvim/         neovim
 conf.d/paseo/        Paseo CLI, Linux daemon service, Solarized theme plugin
 conf.d/ssh/          ~/.ssh/config + ~/.local/bin/ssh-reset
 conf.d/yazi/         yazi
-conf.d/zsh/          zsh + prompt + plugins + ~/.dircolors
+conf.d/zsh/          zsh + prompt + plugins
 ```
 
 Each bundle holds its own `mise.toml` plus the files it configures (`dot-…/`

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#MISE description="Update mise, all tools, pi extensions, and restart the Paseo daemon"
+set -euxo pipefail
+
+# File tasks in the global config run from $HOME, so anchor on the repo: this
+# file lives in <repo>/tasks/. From the repo root, mise loads the conf.d/
+# bundles, so `mise upgrade` below sees every tool, not just the root ones.
+cd "$(dirname "$0")/.."
+
+# mise itself first, so the upgrades below run under the new binary. The
+# root mise.toml sets self_update.minimum_release_age = "0s", so --yes takes
+# the newest stable release. (If mise came from a package manager instead of
+# the mise.run installer, update it there; this command is a no-op there.)
+mise self-update --yes
+
+# Every configured tool, to the newest release overall: --bump moves past
+# range pins (age = "1.3.2", the http: plugin versions) and writes the new
+# requests back into the mise.toml files, and it refreshes mise.lock. A bare
+# `mise upgrade` also moves the declared [skills] in conf.d/ai/mise.toml.
+# Lazy tools are upgraded when installed; installing them is `mise install`.
+mise upgrade --bump
+
+# pi extensions have to be re-resolved with the pi just installed, not the
+# version this task started with, so go through `mise exec`. Only the
+# extensions: bare `pi update` would update the pi package itself behind
+# mise's back and drift from mise.lock.
+mise exec -- pi update --extensions
+
+# The Paseo daemon is a Linux user service (conf.d/paseo/mise.linux.toml);
+# its CLI was upgraded above, so restart it to run the new binary. Skip
+# quietly where the service is not present (macOS, or not yet bootstrapped).
+if command -v systemctl >/dev/null 2>&1 \
+    && systemctl --user cat dev.mise.paseo.service >/dev/null 2>&1; then
+    systemctl --user restart dev.mise.paseo
+else
+    echo "paseo daemon service not present; skipping restart"
+fi
+
+echo "Done. Review the mise.toml/mise.lock changes --bump wrote and commit them."

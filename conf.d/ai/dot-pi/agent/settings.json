@@ -12,6 +12,7 @@
   },
   "lastChangelogVersion": "2.0.0",
   "packages": [
+    "npm:@aliou/pi-processes",
     "npm:@ff-labs/pi-fff",
     "npm:@spences10/pi-redact@0.1.0",
     "npm:donsetch",

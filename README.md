@@ -82,34 +82,45 @@ Shell activates mise via `~/.zshenv` (`mise activate zsh --shims`, `MISE_AUTO_EN
 
 Contract and rationale: `conf.d/fnox/README.md`.
 
-`conf.d/fnox` installs `fnox` and links `~/.config/fnox/config.toml`. Secret
-values live in the 1Password `Terminal` vault; the config contains references
-only. The bootstrap credential is the service-account token, stored in the OS
-keychain.
+`conf.d/fnox` installs `fnox` and `op` and symlinks
+`~/.config/fnox/config.toml`. The three day-to-day secrets are references to
+items in the 1Password `Terminal` vault. The exception is the 1Password
+service-account token: it is stored as an age-encrypted value in the config
+itself (provider `bootstrap`), so a machine needs only the matching age
+identity to decrypt it. Nothing plaintext is committed.
 
 ### New machine
 
-1. Run `mise bootstrap`. It installs `fnox` and `op`, and links the config.
-2. Unlock the OS keychain:
-    - macOS: the login Keychain.
-    - Linux: GNOME Keyring or KWallet. If `~/.local/share/keyrings` is empty:
-        ```sh
-        read -rsp 'Keyring password: ' pw; echo
-        printf '%s' "$pw" | gnome-keyring-daemon --unlock --components=secrets
-        unset pw
-        ```
-3. Create a read-only service account for `Terminal` in 1Password, then store
-   its token:
+1. Run `mise bootstrap`. It installs `fnox` and `op` and symlinks the config.
+2. Restore the age identity from your secure backup: copy the private key
+   (`AGE-SECRET-KEY-…`) to `~/.config/fnox/age.txt` and set it `0600`. This
+   is the only local secret file; the public recipient it matches lives in
+   `config.toml`. Never commit or paste the private key.
+3. Verify:
     ```sh
-    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider keychain --key-name op-service-account --global
-    ```
-4. Verify:
-    ```sh
-    fnox provider test keychain
+    fnox provider test bootstrap
     fnox provider test op
     fnox check --all
     ```
-5. Open a new zsh. The three `env = true` secrets load via `fnox activate`.
+4. Open a new zsh. The three `env = true` secrets load via `fnox activate`.
+
+If `provider test op` fails, the service-account token has been rotated or
+revoked — rotate it (below) rather than re-creating it by hand. If you
+generated a new age identity instead of restoring one, re-encrypt the token
+to its public recipient and update `recipients` in `config.toml`, then
+commit.
+
+### Rotating the service-account token
+
+1. Create a new read-only service account for `Terminal` in 1Password.
+2. Store its token (hidden prompt; writes age ciphertext through the
+   symlink into the tracked `config.toml`):
+    ```sh
+    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider bootstrap --global
+    ```
+3. Commit the updated `config.toml`, verify with `fnox provider test
+bootstrap`, `fnox provider test op`, and `fnox check --all`, then revoke
+   the old service account. Run `fnox daemon clear` and open a new shell.
 
 ### Daily use
 
@@ -121,8 +132,9 @@ fnox check --all
 ```
 
 Non-interactive scripts must use `fnox exec`. `fnox export` prints plaintext.
-After rotation, run `fnox daemon clear` and open a new shell. Do not put secrets
-in `~/.local.sh` or tracked files.
+Do not put secrets in `~/.local.sh`. The only tracked secret material is the
+age-encrypted `OP_SERVICE_ACCOUNT_TOKEN` — never commit a plaintext value or
+the age identity.
 
 ## Notes / caveats
 

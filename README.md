@@ -40,7 +40,7 @@ tasks/               mise file-tasks (repo checks, pi update)
 conf.d/ai/           pi + opencode + antigravity-cli + generic agent skills
 conf.d/fnox/         fnox + 1Password-backed secret references
 conf.d/git/          ~/.gitconfig, ~/.config/git
-conf.d/herdr/        Herdr TUI/core, wake integration, config, and herdr-fork
+conf.d/herdr/        Herdr TUI/core, wake integration, config
 conf.d/macos/        macOS apps + fonts as Homebrew casks, macOS-only dotfiles (mise.macos.toml)
 conf.d/nvim/         neovim
 conf.d/paseo/        Paseo CLI, Linux daemon service, Solarized theme plugin

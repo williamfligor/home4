@@ -9,12 +9,12 @@ enabled = true
 idle_timeout = "8h"
 cache_ttl = "30m"
 
-# Bootstrap store for the 1Password service-account token. Named `bootstrap` so a
-# project provider called `age` cannot shadow it: providers merge by name and a
-# later file replaces the whole table.
-[providers.bootstrap]
-type = "age"
-recipients = ["age1wutmdycukhhmnmdxr37dg5knd0ejqxyv2uqvw2fysc4h6yl3tfrqq6edey"]
+# Not named `keyring` or `age` so a project provider cannot shadow it:
+# providers merge by name and replace the whole table
+[providers.bootstrap_keyring]
+type = "lua"
+plugin = "./plugins/bootstrap-keyring.lua"
+options = { service = "fnox-bootstrap" }
 
 [providers.op]
 type = "1password"
@@ -22,9 +22,9 @@ vault = "Terminal"
 token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
 
 [secrets]
-# Bootstrap credential for [providers.op]; read on demand, never exported.
-OP_SERVICE_ACCOUNT_TOKEN= { provider = "bootstrap", value = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFYnl5SEpmbW9sa1ZNTTQ5THRyTzhTeklTRVdsdDNtRVF3dzFlYTQ5NDJrCkFVU2czSXpCcGpVbDZ4Rkd5cVNTbG9yK2F5d2Z4SytlN0FrY2cvMGgxSTAKLT4gazFRTC1ncmVhc2UgNipXODwgZk08Ry4KSnd1cTlMdmcyZDFWUENFQVdpVitncWw5azJHYTVhUlErMUZWNWN1UFV4VzJMeGFGNnFkdGRPa09qQThISm1Zdgp1TEkxeTEzMThMc1pWd2M4NzBJZQotLS0gL25ldHJ4c1dpSlFXVVVTZnpwKzB4bUlNSkJvQXFiL3BnVVY3OHp6a1pSSQpw/aCwO0LjLIl5PAO1j4lDbjyz0mS/ZMCJ9iJOhDJYZGAwxLKtSKm1LWtdxHm0tHkIR8kB1nuksFNw8SyDK2oNIHIxaZSAjurUpdusO9XioPOfT6Gxch1yKfvVbiWQo6uCvJ/aPzFR0H8SzGErBvK0TwsS0MH4b19MzMOshnALOzaIBxturMS76X8wRdT2WKuSUwgsRP6QdpM8sXPbNX4Ju8cs5iYxNFIXPdUfPqbpu0SOv/HehOUv4+sL9L7QFM7TTuCf2FuEtoR7qfD5nB21HWn13JWaXUQIqLAnMUTjkWPelFVC+yc1hqHnQVk+tYP5TXX8ETVEjWQGCuoSJLpQDbDlKzF9Hw4fM43pEI/9KlwKp/eRwSNH/hm9kTJwugoF+hlB0VMYe3ibQf60OnQC49UyH8FjBEEevkoGFmuwx/zBBP6Rxb2HHOlE+IDtd2UWYPnPEiwwRnuMYFArqdu375388HzC4Wxtl9vg0WfpqBoynr+HA7Q/eJXj8di8iDsLI7XLPvX/xXf/XyS9PupQiMn/e9/hchYbpeemMYhQjLDRnvEFvL1ZcTQb1MFICZmOngjDpYD9Pc+YyVY3M0eUTbqtWOx9Og8hLSqyd/xpUqDHm21R8qfpKzmqdoCRwRUGp7912YVNMPDBSc87HqbcK42kAl2fiXD6mZ5g1f8/s8aOQu5aSqt/QitWC4i405Kk3nX6SJKIhIC/cuf5NIhGySLHtnBwR9A0/6W364eLfh+z1eGmY3ilda3JMBKXOepKtCcd8bih8CIkDoCrkcjC8yeMaP0HRZlEqrNHiZE4UQTSe3DnhjMYuWRguR06B52CIkh5GRmz7JaL/kjwEMU23dzu1OKPDaTIl55AAt0HrdCZLX26RJXdADvHv5d9KyfCL+dG/FOp/f7RLG8swTyRmiis8fZiFfwqnHhhb314Hjrs6/nKFj4JAgSgxhjGooi17uFPPQQNZqI0mnaGweyHcqI0Kt5PtdDwYlelLBporSweO0+6txfyLwVTpinufGx/DgGPApNYYZllRpHil5QGzchoO+jjf2PJ23T8+qe+en7A6D70iPjHP/UuTMXJWMn8Dw5DRbEgIXzfo/x3SRHVCEzwXi9ztJReyQgkUq7edriw4fG+jUYcRbRgNF18SwjWBTpNuRxunb88wQGyBI5UojxbmjVAb9Kkww==", env = false }
+OP_SERVICE_ACCOUNT_TOKEN= { provider = "bootstrap_keyring", value = "OP_SERVICE_ACCOUNT_TOKEN", env = false }
 
-GITHUB_TOKEN          = { provider = "op", value = "GitHub API Key/credential", env = true }
-OPENAI_API_KEY        = { provider = "op", value = "OpenAI API Key/credential", env = true }
-OPENCODE_API_KEY      = { provider = "op", value = "OpenCode Go API Key/credential", env = true }
+GITHUB_TOKEN          = { provider = "op", value = "GitHub API Key/credential", env = "exec" }
+OPENAI_API_KEY        = { provider = "op", value = "OpenAI API Key/credential", env = "exec" }
+OPENCODE_API_KEY      = { provider = "op", value = "OpenCode Go API Key/credential", env = "exec" }
+FORGEJO_TOKEN         = { provider = "op", value = "Forgejo/credential", env = false }

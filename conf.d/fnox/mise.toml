@@ -2,5 +2,9 @@
 1password-cli = "latest"
 fnox = "latest"
 
+[bootstrap.packages]
+"apt:keyutils" = "latest"
+
 [dotfiles]
 "~/.config/fnox/config.toml" = { source = "dot-config/fnox/config.toml", mode = "symlink" }
+"~/.config/fnox/plugins/bootstrap-keyring.lua" = { source = "dot-config/fnox/plugins/bootstrap-keyring.lua", mode = "symlink" }

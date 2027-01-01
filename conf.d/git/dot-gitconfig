@@ -15,17 +15,12 @@
 [rerere]
     enabled = true
 
-# In-memory credential cache for non-GitHub HTTPS hosts (e.g. Forgejo) instead of
-# plaintext ~/.git-credentials. GitHub hosts use gh auth directly; machine-local
-# overrides (such as a private-host helper) belong in ~/.gitconfig.local.
+# Resolve GitHub credentials from fnox on demand rather than a plaintext store
 [credential]
     helper = cache --timeout=28800
-[credential "https://github.com"]
-    helper =
-    helper = !gh auth git-credential
-[credential "https://gist.github.com"]
-    helper =
-    helper = !gh auth git-credential
-
 [include]
     path = ~/.gitconfig.local
+[credential "https://github.com"]
+    helper = "!f() { [ \"$1\" = get ] || return 0; printf \"username=x-access-token\\npassword=%s\\n\" \"$(fnox -c \"$HOME/.config/fnox/config.toml\" get GITHUB_TOKEN)\"; }; f"
+[credential "https://gist.github.com"]
+    helper = "!f() { [ \"$1\" = get ] || return 0; printf \"username=x-access-token\\npassword=%s\\n\" \"$(fnox -c \"$HOME/.config/fnox/config.toml\" get GITHUB_TOKEN)\"; }; f"

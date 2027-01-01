@@ -35,7 +35,7 @@ tool with dotfiles lives in a self-contained bundle under `conf.d/`:
 ```
 mise.toml            global: min_version, [settings], [tools] (config-less tools)
 miserc.toml          early-init auto_env (global file name has no leading dot)
-tasks/               mise file-tasks (repo checks, pi update)
+tasks/               mise file-tasks (repo checks, pi update, fnox-ssh)
 
 conf.d/ai/           pi + opencode + antigravity-cli + generic agent skills
 conf.d/android/      mobile-mcp, adb/fastboot + android-use skill (env android)
@@ -86,45 +86,49 @@ Shell activates mise via `~/.zshenv` (`mise activate zsh --shims`, `MISE_AUTO_EN
 
 Contract and rationale: `conf.d/fnox/README.md`.
 
-`conf.d/fnox` installs `fnox` and `op` and symlinks
-`~/.config/fnox/config.toml`. The three day-to-day secrets are references to
-items in the 1Password `Terminal` vault. The exception is the 1Password
-service-account token: it is stored as an age-encrypted value in the config
-itself (provider `bootstrap`), so a machine needs only the matching age
-identity to decrypt it. Nothing plaintext is committed.
+`conf.d/fnox` installs `fnox` and `op`, symlinks `~/.config/fnox/config.toml`,
+and links the bootstrap provider plugin (`plugins/bootstrap-keyring.lua`). The
+day-to-day secrets are references to items in the 1Password `Terminal` vault.
+The only bootstrap secret is the service-account token, kept in the OS
+keyring: the macOS login Keychain or the Linux kernel user keyring (`@u`, via
+`keyutils` from `mise bootstrap`). No secret material is committed.
 
 ### New machine
 
-1. Run `mise bootstrap`. It installs `fnox` and `op` and symlinks the config.
-2. Restore the age identity from your secure backup: copy the private key
-   (`AGE-SECRET-KEY-…`) to `~/.config/fnox/age.txt` and set it `0600`. This
-   is the only local secret file; the public recipient it matches lives in
-   `config.toml`. Never commit or paste the private key.
+1. Run `mise bootstrap`. It installs `fnox`, `op`, and `keyutils` (Linux) and
+   symlinks the config and plugin.
+2. Seed the 1Password service-account token into the keyring (hidden prompt):
+    ```sh
+    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider bootstrap_keyring --global
+    ```
+    On Linux, a machine whose keyring already holds the token (e.g. the Mac)
+    can seed it over SSH; the kernel keyring is RAM only, so re-seed after
+    every Linux reboot:
+    ```sh
+    mise run fnox-ssh dev
+    ```
 3. Verify:
     ```sh
-    fnox provider test bootstrap
+    fnox provider test bootstrap_keyring
     fnox provider test op
     fnox check --all
     ```
-4. Open a new zsh. The three `env = true` secrets load via `fnox activate`.
 
 If `provider test op` fails, the service-account token has been rotated or
-revoked — rotate it (below) rather than re-creating it by hand. If you
-generated a new age identity instead of restoring one, re-encrypt the token
-to its public recipient and update `recipients` in `config.toml`, then
-commit.
+revoked — rotate it (below) rather than re-creating it by hand.
 
 ### Rotating the service-account token
 
 1. Create a new read-only service account for `Terminal` in 1Password.
-2. Store its token (hidden prompt; writes age ciphertext through the
-   symlink into the tracked `config.toml`):
+2. Store its token in the keyring on each machine (hidden prompt):
     ```sh
-    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider bootstrap --global
+    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider bootstrap_keyring --global
     ```
-3. Commit the updated `config.toml`, verify with `fnox provider test
-bootstrap`, `fnox provider test op`, and `fnox check --all`, then revoke
-   the old service account. Run `fnox daemon clear` and open a new shell.
+    From the Mac, `mise run fnox-ssh dev` pushes the new token to the Linux
+    host's keyring.
+3. Verify with `fnox provider test bootstrap_keyring`, `fnox provider test op`,
+   and `fnox check --all`, then revoke the old service account. Run
+   `fnox daemon clear` and open a new shell.
 
 ### Daily use
 
@@ -136,9 +140,8 @@ fnox check --all
 ```
 
 Non-interactive scripts must use `fnox exec`. `fnox export` prints plaintext.
-Do not put secrets in `~/.local.sh`. The only tracked secret material is the
-age-encrypted `OP_SERVICE_ACCOUNT_TOKEN` — never commit a plaintext value or
-the age identity.
+Do not put secrets in `~/.local.sh`. No secret material is tracked; never
+commit a plaintext value or a keyring dump.
 
 ## Notes / caveats
 

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE description="Seed fnox OP_SERVICE_ACCOUNT_TOKEN into a Linux host's kernel keyring over SSH"
+#USAGE arg "<host>" help="SSH host alias to seed (e.g. dev)"
+set -euo pipefail
+
+host="${usage_host:-${1:-}}"
+if [[ -z $host ]]; then
+  echo "usage: fnox-ssh <host>" >&2
+  exit 2
+fi
+
+# Read straight from the keyring rather than the daemon cache, so a freshly
+# rotated token is not shadowed by an older cached copy.
+token=$(fnox --no-daemon -c "$HOME/.config/fnox/config.toml" get OP_SERVICE_ACCOUNT_TOKEN)
+[[ -n $token ]] || { echo "fnox-ssh: OP_SERVICE_ACCOUNT_TOKEN resolved empty" >&2; exit 1; }
+
+# Feed the token on stdin so it never appears in a process argument list.
+printf '%s' "$token" | ssh "$host" '
+set -e
+command -v keyctl >/dev/null 2>&1 || {
+  echo "fnox-ssh: keyctl not found; run mise bootstrap on this host first" >&2
+  exit 1
+}
+keyctl padd user fnox-bootstrap:OP_SERVICE_ACCOUNT_TOKEN @u >/dev/null
+if command -v fnox >/dev/null 2>&1; then
+  fnox -c "$HOME/.config/fnox/config.toml" daemon clear >/dev/null 2>&1 || true
+fi
+'
+
+# Verify the remote resolves the token through its own keyring, without printing it.
+ssh "$host" '
+if command -v fnox >/dev/null 2>&1; then
+  fnox --no-daemon -c "$HOME/.config/fnox/config.toml" get OP_SERVICE_ACCOUNT_TOKEN >/dev/null
+fi
+'
+echo "seeded $host"

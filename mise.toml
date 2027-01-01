@@ -18,8 +18,6 @@ auto_sync = true
 prune = true
 
 [tools]
-age = "1.4.0"
-
 "forgejo:forgejo-contrib/forgejo-cli" = {
   version = "latest",
   lazy = true,
@@ -42,3 +40,7 @@ ripgrep = "latest"
 rust = { version = "latest", lazy = true }
 uv = "latest"
 yq = "latest"
+
+[wrappers.gh]
+command = "fnox"
+args = ["-c", "{{ env.HOME }}/.config/fnox/config.toml", "exec", "--only", "GITHUB_TOKEN", "--", "gh"]

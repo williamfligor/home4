@@ -37,8 +37,9 @@
   "outputPad": 0,
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@spences10/pi-redact@0.1.0\",\"scope\":\"user\"}": "0.1.0",
-    "{\"source\":\"npm:pi-blackhole\",\"scope\":\"user\"}": "0.6.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
+    "{\"source\":\"npm:pi-blackhole\",\"scope\":\"user\"}": "0.6.2",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
+    "{\"source\":\"npm:@aliou/pi-processes\",\"scope\":\"user\"}": "0.15.0"
   },
   "notices": {
     "cacheMisses": true,

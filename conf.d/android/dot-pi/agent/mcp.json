@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "mobile-mcp": {
+            "command": "~/.local/share/mise/shims/mcp-server-mobile",
+            "env": {
+                "PATH": "${HOME}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin",
+                "MOBILEMCP_DISABLE_TELEMETRY": "1"
+            }
+        }
+    }
+}

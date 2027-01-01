@@ -1,0 +1,26 @@
+# Android device automation, kept separate from conf.d/ai so the device stack
+# can be installed, removed or synced without touching the agent runtimes.
+
+[tools]
+"npm:@mobilenext/mobile-mcp" = { version = "latest" }
+
+# Android's platform-tools zip carries adb, fastboot and helpers. Keep just the
+# two the agents need instead of pulling in Java or the Android SDK.
+"http:android-platform-tools" = {
+  version = "37.0.3",
+  bin_path = "platform-tools",
+  filter_bins = ["adb", "fastboot"],
+  platforms = {
+    linux-x64 = { url = "https://dl.google.com/android/repository/platform-tools_r{{ version }}-linux.zip" },
+    macos-x64 = { url = "https://dl.google.com/android/repository/platform-tools_r{{ version }}-darwin.zip" },
+    macos-arm64 = { url = "https://dl.google.com/android/repository/platform-tools_r{{ version }}-darwin.zip" },
+    windows-x64 = { url = "https://dl.google.com/android/repository/platform-tools_r{{ version }}-win.zip" }
+  }
+}
+
+[dotfiles]
+"~/.agents/skills/android-use" = { source = "dot-agents/skills/android-use", mode = "symlink" }
+# Merge fragments: other bundles can contribute servers to the same files.
+"~/.config/opencode/opencode.jsonc/mobile-mcp" = { source = "dot-config/opencode/opencode.jsonc", merge = true, prune = true }
+"~/.gemini/config/mcp_config.json/mobile-mcp" = { source = "dot-gemini/config/mcp_config.json", merge = true, prune = true }
+"~/.pi/agent/mcp.json/mobile-mcp" = { source = "dot-pi/agent/mcp.json", merge = true, prune = true }

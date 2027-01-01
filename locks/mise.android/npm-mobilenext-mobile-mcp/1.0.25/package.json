@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@mobilenext/mobile-mcp": "1.0.25"
+  }
+}

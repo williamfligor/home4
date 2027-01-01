@@ -38,6 +38,7 @@ miserc.toml          early-init auto_env (global file name has no leading dot)
 tasks/               mise file-tasks (repo checks, pi update)
 
 conf.d/ai/           pi + opencode + antigravity-cli + generic agent skills
+conf.d/android/      mobile-mcp, adb/fastboot + android-use skill (env android)
 conf.d/fnox/         fnox + 1Password-backed secret references
 conf.d/git/          ~/.gitconfig, ~/.config/git
 conf.d/herdr/        Herdr TUI/core, wake integration, config
@@ -70,6 +71,9 @@ mise skills sync      # link tool and fetched skills into ~/.agents/skills
 Because the repo root _is_ the global config, plain `mise lock` reports “No tools
 configured to lock”: `mise lock --global` reads and writes `mise.lock`, and
 `mise -E macos lock --global` does the same for the cask-only `mise.macos.lock`.
+The opt-in `android` environment is enabled per machine with `env = ["android"]`
+in `~/.config/mise/miserc.local.toml`; its tools lock to `mise.android.lock`, and
+`mise lock --global` with that environment active refreshes both lockfiles.
 
 Skills nobody here wrote are declared under `[skills]` in `conf.d/ai/mise.toml`,
 fetched into `~/.local/share/mise/skills` and pinned by commit and digest in
